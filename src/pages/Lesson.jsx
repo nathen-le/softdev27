@@ -1,5 +1,5 @@
 import { Suspense, useEffect, useRef, useState } from 'react';
-import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { getLesson, getUnit, nextLessonId, prevLessonId } from '../data/curriculum.js';
 import { getQuiz } from '../data/quizzes.js';
 import { badges } from '../data/badges.js';
@@ -61,7 +61,19 @@ function PosterModal({ lesson, unit, onClose, nextId }) {
 export default function Lesson() {
   const { lessonId } = useParams();
   const lesson = getLesson(lessonId);
-  const { progress, markExperiment, markVocab, recordQuiz } = useProgress();
+  const { progress, markExperiment, markVocab, recordQuiz, setLast } = useProgress();
+  const { hash } = useLocation();
+
+  useEffect(() => {
+    if (!lesson) return;
+    setLast({ kind: 'lesson', id: lesson.id, href: `/lesson/${lesson.id}`, label: `Lesson ${lesson.id} · ${lesson.title}` });
+  }, [lessonId]);
+
+  useEffect(() => {
+    if (!hash) return undefined;
+    const t = setTimeout(() => document.querySelector(hash)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 350);
+    return () => clearTimeout(t);
+  }, [lessonId, hash]);
   const [poster, setPoster] = useState(false);
   const wasComplete = useRef(null);
 

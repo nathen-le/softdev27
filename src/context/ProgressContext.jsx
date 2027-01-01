@@ -19,6 +19,8 @@ export const emptyProgress = () => ({
   builds: [],
   flags: {},
   streak: { last: null, count: 0, best: 0 },
+  days: [],
+  last: null,
 });
 
 export function computeXP(p) {
@@ -48,6 +50,32 @@ export function levelFor(xp) {
   return { level, title: titles[Math.min(level - 1, titles.length - 1)], into: xp - floor, need };
 }
 
+export function currentStreak(p) {
+  const st = p.streak || {};
+  if (!st.last) return 0;
+  const y = new Date();
+  y.setDate(y.getDate() - 1);
+  return st.last === todayKey() || st.last === todayKey(y) ? st.count || 0 : 0;
+}
+
+export function resumeTarget(p, lessonsById, order) {
+  const last = p.last;
+  if (last && last.kind === 'lab') return { href: last.href, title: last.label, step: 'Back to the lab' };
+  let id = last && last.kind === 'lesson' ? last.id : null;
+  if (!id || p.lessons?.[id]?.completedAt) id = order.find((x) => !p.lessons?.[x]?.completedAt) || null;
+  if (!id) return { href: '/notebook', title: 'Every lesson complete!', step: 'Admire your notebook' };
+  const l = p.lessons?.[id] || {};
+  const lesson = lessonsById[id];
+  let step = 'Start reading';
+  let hash = '';
+  if (l.vocab || l.experiment || l.quizLatest) {
+    if (!l.experiment) { step = `Experiment: ${lesson.experiment.title}`; hash = '#experiment'; }
+    else if (!(l.quizBest && l.quizBest.pct >= 60)) { step = 'Brain.exe quiz'; hash = '#quiz'; }
+    else if (!l.vocab) { step = 'Vocabulary'; hash = '#vocab'; }
+  }
+  return { href: `/lesson/${id}${hash}`, title: `Lesson ${id} · ${lesson.title}`, step, lessonId: id };
+}
+
 export function lessonsCompleted(p) {
   return lessonOrder.filter((id) => p.lessons?.[id]?.completedAt).length;
 }
@@ -58,6 +86,7 @@ export function mergeProgress(a = {}, b = {}) {
   for (const id of ids) {
     const x = a.lessons?.[id] || {};
     const y = b.lessons?.[id] || {};
+    const first = [x.quizFirst, y.quizFirst].filter(Boolean).sort((m, n) => (m.at || 0) - (n.at || 0))[0];
     const best = [x.quizBest, y.quizBest].filter(Boolean).sort((m, n) => n.pct - m.pct)[0];
     const latest = [x.quizLatest, y.quizLatest].filter(Boolean).sort((m, n) => (n.at || 0) - (m.at || 0))[0];
     const completed = [x.completedAt, y.completedAt].filter(Boolean).sort((m, n) => m - n)[0];
@@ -65,6 +94,7 @@ export function mergeProgress(a = {}, b = {}) {
       experiment: Boolean(x.experiment || y.experiment),
       vocab: Boolean(x.vocab || y.vocab),
       ...(best ? { quizBest: best } : {}),
+      ...(first ? { quizFirst: first } : {}),
       ...(latest ? { quizLatest: latest } : {}),
       ...(completed ? { completedAt: completed } : {}),
     };
@@ -84,6 +114,8 @@ export function mergeProgress(a = {}, b = {}) {
   const sb = b.streak || {};
   const newer = (sa.last || '') >= (sb.last || '') ? sa : sb;
   out.streak = { last: newer.last || null, count: newer.count || 0, best: Math.max(sa.best || 0, sb.best || 0) };
+  out.days = [...new Set([...(a.days || []), ...(b.days || [])])].sort().slice(-60);
+  out.last = [a.last, b.last].filter(Boolean).sort((m, n) => (n.at || 0) - (m.at || 0))[0] || null;
   return out;
 }
 
@@ -105,7 +137,9 @@ export function ProgressProvider({ children }) {
   const lastUid = useRef(null);
   const toasted = useRef(new Set());
 
-  useEffect(() => save(KEY, progress), [progress]);
+  useEffect(() => {
+    save(KEY, progress);
+  }, [progress]);
 
   useEffect(() => {
     if (!user || !profile) return;
@@ -143,7 +177,11 @@ export function ProgressProvider({ children }) {
     (fn, { activity = true } = {}) => {
       setProgress((prev) => {
         let next = fn(structuredClone(prev));
-        if (activity) next.streak = bumpStreak(next.streak || {});
+        if (activity) {
+          next.streak = bumpStreak(next.streak || {});
+          const today = todayKey();
+          next.days = [...new Set([...(next.days || []), today])].sort().slice(-60);
+        }
         for (const [id, l] of Object.entries(next.lessons)) {
           if (!l.completedAt && l.experiment && l.quizBest && l.quizBest.pct >= 60) {
             next.lessons[id] = { ...l, completedAt: Date.now() };
@@ -191,6 +229,7 @@ export function ProgressProvider({ children }) {
           const l = lesson(p, id);
           const entry = { ...result, at: Date.now() };
           l.quizLatest = entry;
+          if (!l.quizFirst) l.quizFirst = entry;
           if (!l.quizBest || entry.pct >= l.quizBest.pct) l.quizBest = entry;
           return p;
         }),
@@ -218,6 +257,14 @@ export function ProgressProvider({ children }) {
           p.flags = { ...(p.flags || {}), [name]: true };
           return p;
         }),
+      setLast: (entry) =>
+        update(
+          (p) => {
+            p.last = { ...entry, at: Date.now() };
+            return p;
+          },
+          { activity: false }
+        ),
       resetAll: () => setProgress(emptyProgress()),
     };
   }, [progress, update]);

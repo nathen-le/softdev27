@@ -3,10 +3,11 @@ import { Link, NavLink, useLocation } from 'react-router-dom';
 import Logo from './Logo.jsx';
 import { Avatar } from './Character.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
-import { levelFor, useProgress } from '../context/ProgressContext.jsx';
+import { currentStreak, levelFor, useProgress } from '../context/ProgressContext.jsx';
 
 const links = [
   ['/chapters', 'Chapters'],
+  ['/experiment', 'Experiment'],
   ['/labs', 'Labs'],
   ['/museum', 'Museum'],
   ['/case-files', 'Case Files'],
@@ -21,7 +22,7 @@ export default function Navbar() {
   const { pathname } = useLocation();
   const lvl = levelFor(xp);
 
-  useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => { setOpen(false); }, [pathname]);
 
   return (
     <header className="nav-wrap">
@@ -46,14 +47,16 @@ export default function Navbar() {
           </li>
         </ul>
         <div className="nav-right">
+          {xp > 0 && (
           <Link to="/notebook" className="xp-pill" title={`Level ${lvl.level} · ${lvl.title}`}>
             <span className="xp-level">LV {lvl.level}</span>
             <span className="xp-bar">
               <span style={{ width: `${(lvl.into / lvl.need) * 100}%` }} />
             </span>
             <span className="xp-num">{xp} XP</span>
-            {progress.streak?.count > 1 && <span className="xp-streak" title="Day streak">🔥{progress.streak.count}</span>}
+            {currentStreak(progress) > 0 && <span className="xp-streak" title={`${currentStreak(progress)}-day streak`}>🔥{currentStreak(progress)}</span>}
           </Link>
+          )}
           {user && profile ? (
             <Link to="/profile" className="nav-avatar" aria-label="Your profile">
               <Avatar profile={profile} size={38} />

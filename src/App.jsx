@@ -9,7 +9,7 @@ const Chapters = lazy(() => import('./pages/Chapters.jsx'));
 const Issue = lazy(() => import('./pages/Issue.jsx'));
 const Lesson = lazy(() => import('./pages/Lesson.jsx'));
 const Labs = lazy(() => import('./pages/Labs.jsx'));
-const CircuitPlayground = lazy(() => import('./features/labs/CircuitPlayground.jsx'));
+const Experiment = lazy(() => import('./pages/Experiment.jsx'));
 const LogicLab = lazy(() => import('./features/labs/LogicLab.jsx'));
 const SoundLab = lazy(() => import('./features/labs/SoundLab.jsx'));
 const BuildLab = lazy(() => import('./features/labs/BuildLab.jsx'));
@@ -23,8 +23,10 @@ const About = lazy(() => import('./pages/About.jsx'));
 const NotFound = lazy(() => import('./pages/NotFound.jsx'));
 
 function ScrollToTop() {
-  const { pathname } = useLocation();
-  useEffect(() => window.scrollTo(0, 0), [pathname]);
+  const { pathname, hash } = useLocation();
+  useEffect(() => {
+    if (!hash) window.scrollTo(0, 0);
+  }, [pathname]);
   return null;
 }
 
@@ -50,7 +52,8 @@ export default function App() {
             <Route path="/chapters/:unitId" element={<Issue />} />
             <Route path="/lesson/:lessonId" element={<Lesson />} />
             <Route path="/labs" element={<Labs />} />
-            <Route path="/labs/circuit" element={<CircuitPlayground />} />
+            <Route path="/experiment" element={<Experiment />} />
+            <Route path="/experiment" element={<Experiment />} />
             <Route path="/labs/logic" element={<LogicLab />} />
             <Route path="/labs/sound" element={<SoundLab />} />
             <Route path="/labs/build" element={<BuildLab />} />

@@ -8,6 +8,7 @@ import { exhibits } from '../data/museum.js';
 import { cases } from '../data/mysteries.js';
 import { levelFor, lessonsCompleted, useProgress } from '../context/ProgressContext.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
+import { CourseProgress, Improvements, StreakCard } from '../components/ProgressWidgets.jsx';
 
 function Spine({ unit, progress }) {
   const done = unit.lessons.filter((l) => progress.lessons?.[l]?.completedAt).length;
@@ -49,6 +50,18 @@ export default function Notebook() {
             <span className="mono small">{lvl.into}/{lvl.need} XP to level {lvl.level + 1} · total {xp} XP</span>
           </div>
         </header>
+
+        <section className="nb-section">
+          <h2 className="nb-h">Progress report</h2>
+          <div className="report">
+            <StreakCard progress={progress} />
+            <div className="report-card"><CourseProgress progress={progress} xp={xp} /></div>
+            <div className="report-card">
+              <p className="mono small">QUIZ IMPROVEMENT · FIRST TRY → BEST</p>
+              <Improvements progress={progress} limit={6} />
+            </div>
+          </div>
+        </section>
 
         <section className="nb-section">
           <h2 className="nb-h">Bookshelf</h2>
@@ -106,13 +119,14 @@ export default function Notebook() {
           <h2 className="nb-h">Quiz log</h2>
           <div className="table-wrap">
             <table className="log">
-              <thead><tr><th>Lesson</th><th>Latest</th><th>Best</th><th>Status</th></tr></thead>
+              <thead><tr><th>Lesson</th><th>First try</th><th>Latest</th><th>Best</th><th>Status</th></tr></thead>
               <tbody>
                 {lessonOrder.map((id) => {
                   const lp = progress.lessons?.[id];
                   return (
                     <tr key={id}>
                       <td><Link to={`/lesson/${id}`}>{id} · {lessons[id].title}</Link></td>
+                      <td className="mono">{lp?.quizFirst ? `${lp.quizFirst.pct}%` : '—'}</td>
                       <td className="mono">{lp?.quizLatest ? `${lp.quizLatest.pct}%` : '—'}</td>
                       <td className="mono">{lp?.quizBest ? `${lp.quizBest.pct}%` : '—'}</td>
                       <td>{lp?.completedAt ? '✓ complete' : lp ? 'in progress' : ''}</td>

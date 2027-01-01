@@ -25,11 +25,11 @@ export function friendlyAuthError(err) {
     'auth/popup-closed-by-user': 'The Google window was closed before finishing.',
     'auth/cancelled-popup-request': 'The Google window was closed before finishing.',
     'auth/popup-blocked': 'Your browser blocked the Google pop-up. Allow pop-ups and try again.',
-    'auth/unauthorized-domain': 'This website’s domain isn’t authorized in Firebase yet (see README → Authorized domains).',
-    'auth/operation-not-allowed': 'This sign-in method isn’t enabled in Firebase yet (see README step 3).',
+    'auth/unauthorized-domain': 'This website’s domain isn’t authorized in Firebase yet (see README section 7, step 7).',
+    'auth/operation-not-allowed': 'This sign-in method isn’t enabled in Firebase yet (see README section 7, step 4).',
     'auth/too-many-requests': 'Too many attempts. Take a short break and try again.',
     'auth/network-request-failed': 'Network problem — check your internet connection.',
-    'permission-denied': 'Firestore refused the request. Did you publish the security rules? (README step 5)',
+    'permission-denied': 'Firestore refused the request. Did you publish the security rules? (README section 7, step 6)',
   };
   return map[code] || err?.message || 'Something went wrong.';
 }

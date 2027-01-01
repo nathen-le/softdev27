@@ -1,5 +1,4 @@
-import { useCallback, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useCallback, useEffect, useState } from 'react';
 import CircuitBoard from '../circuit/CircuitBoard.jsx';
 import { useProgress } from '../../context/ProgressContext.jsx';
 
@@ -18,7 +17,20 @@ const missions = [
   { id: 'short', title: 'Danger zone', desc: 'Create a short circuit to see why it’s dangerous (then fix it!).', check: (s) => s.shorts },
 ];
 
-export default function CircuitPlayground() {
+function useSmallScreen() {
+  const query = '(max-width: 640px)';
+  const [small, setSmall] = useState(() => window.matchMedia(query).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(query);
+    const on = () => setSmall(mq.matches);
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
+  return small;
+}
+
+export function CircuitWorkbench() {
+  const small = useSmallScreen();
   const { setFlag, progress } = useProgress();
   const [done, setDone] = useState(() => {
     try {
@@ -51,17 +63,8 @@ export default function CircuitPlayground() {
   );
 
   return (
-    <div className="page container lab-page">
-      <header className="lab-head">
-        <div>
-          <p className="kicker mono">LAB 01 · CIRCUIT PLAYGROUND</p>
-          <h1 className="display-2">Experiment page</h1>
-          <p className="muted">Drag parts out of the toolbox onto the cutting mat. Everything is solved with real circuit math, so series, parallel and short circuits behave like the real thing.</p>
-        </div>
-        <Link to="/labs" className="btn btn-outline btn-sm">← All labs</Link>
-      </header>
       <div className="playground">
-        <CircuitBoard rows={7} cols={11} storageKey="cc-playground" onChange={onChange} />
+        <CircuitBoard key={small ? "s" : "l"} rows={small ? 8 : 7} cols={small ? 7 : 11} storageKey="cc-playground" onChange={onChange} />
         <aside className="missions">
           <div className="meter-strip">
             <div><span className="mono small">BATTERY CURRENT</span><strong className="mono">{(stats.current * 1000).toFixed(0)} mA</strong></div>
@@ -81,10 +84,9 @@ export default function CircuitPlayground() {
           </ul>
           <div className="tips small">
             <strong>Tips</strong>
-            <p>Press <kbd>R</kbd> to rotate before placing. Click a placed part with the same part selected to rotate it. Batteries are 9 V, bulbs 30 Ω, resistors 330 Ω.</p>
+            <p>Press <kbd>R</kbd> to rotate before placing. Click a placed part with the same part selected to rotate it. Use the ✋ tool to select a part, then change its voltage or resistance in the inspector under the mat. Drag placed parts to move them; Delete removes the selected part.</p>
           </div>
         </aside>
       </div>
-    </div>
   );
 }

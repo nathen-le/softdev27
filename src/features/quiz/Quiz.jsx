@@ -104,7 +104,7 @@ export default function Quiz({ questions, best, latest, onFinish, nextHref = '/c
         question={q}
         value={responses[q.id]}
         locked={locked}
-        onChange={(v) => setResponses((r) => ({ ...r, [q.id]: v }))}
+        onChange={(v) => setResponses((r) => ({ ...r, [q.id]: typeof v === 'function' ? v(r[q.id]) : v }))}
         onSubmit={lock}
       />
       {!locked && q.hint && (

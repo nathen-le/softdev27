@@ -8,9 +8,9 @@ export const PARTS = {
   corner: { name: 'Corner', sides: [N, E], kind: 'wire' },
   tee: { name: 'T-junction', sides: [N, E, S], kind: 'wire' },
   cross: { name: 'Cross', sides: [N, E, S, W], kind: 'wire' },
-  battery: { name: 'Battery 9 V', kind: 'source', volts: 9, rInt: 0.5 },
+  battery: { name: 'Battery', kind: 'source', volts: 9, rInt: 0.5 },
   bulb: { name: 'Bulb', kind: 'load', ohms: 30 },
-  resistor: { name: 'Resistor 330 Ω', kind: 'load', ohms: 330 },
+  resistor: { name: 'Resistor', kind: 'load', ohms: 330 },
   led: { name: 'LED', kind: 'led', vf: 2, rs: 10 },
   motor: { name: 'Motor', kind: 'load', ohms: 20 },
   switch: { name: 'Switch', kind: 'switch' },
@@ -96,7 +96,7 @@ export function simulate(cells) {
     } else if (part.kind === 'switch') {
       if (cell.on) switchesClosed.push([pts[0], pts[1]]);
     } else {
-      elements.push({ key, type: cell.type, part, a: pts[0], b: pts[1] });
+      elements.push({ key, type: cell.type, part, a: pts[0], b: pts[1], ohms: cell.ohms ?? part.ohms, volts: cell.volts ?? part.volts, vf: cell.vf ?? part.vf });
     }
   }
   switchesClosed.forEach(([a, b]) => dsu.union(a, b));
@@ -142,13 +142,13 @@ export function simulate(cells) {
     for (let i = 0; i < nNodes; i += 1) G[i][i] += 1e-9;
 
     elements.forEach((e) => {
-      if (e.part.kind === 'load') stampG(e.na, e.nb, 1 / e.part.ohms);
+      if (e.part.kind === 'load') stampG(e.na, e.nb, 1 / e.ohms);
       if (e.part.kind === 'led') {
         if (e.on) {
           const g = 1 / e.part.rs;
           stampG(e.na, e.nb, g);
-          B[e.na] += g * e.part.vf;
-          B[e.nb] -= g * e.part.vf;
+          B[e.na] += g * e.vf;
+          B[e.nb] -= g * e.vf;
         } else stampG(e.na, e.nb, 1e-9);
       }
     });
@@ -159,7 +159,7 @@ export function simulate(cells) {
       G[row][s.nb] -= 1;
       G[s.internal][row] += 1;
       G[s.nb][row] -= 1;
-      B[row] = s.part.volts;
+      B[row] = s.volts;
     });
     G[ground] = new Array(size).fill(0);
     G[ground][ground] = 1;
@@ -170,10 +170,10 @@ export function simulate(cells) {
     let changed = false;
     leds.forEach((l) => {
       const vd = x[l.na] - x[l.nb];
-      if (l.on && (vd - l.part.vf) / l.part.rs < 0) {
+      if (l.on && (vd - l.vf) / l.part.rs < 0) {
         l.on = false;
         changed = true;
-      } else if (!l.on && vd > l.part.vf) {
+      } else if (!l.on && vd > l.vf) {
         l.on = true;
         changed = true;
       }
@@ -185,23 +185,26 @@ export function simulate(cells) {
   const addFlow = (n, i) => nodeFlow.set(n, (nodeFlow.get(n) || 0) + Math.abs(i));
   elements.forEach((e) => {
     let i = 0;
+    let vd = 0;
     if (x) {
-      const vd = x[e.na] - x[e.nb];
-      if (e.part.kind === 'load') i = vd / e.part.ohms;
-      else if (e.part.kind === 'led') i = e.on ? (vd - e.part.vf) / e.part.rs : 0;
+      vd = x[e.na] - x[e.nb];
+      if (e.part.kind === 'load') i = vd / e.ohms;
+      else if (e.part.kind === 'led') i = e.on ? (vd - e.vf) / e.part.rs : 0;
       else if (e.part.kind === 'source') i = (x[e.internal] - x[e.na]) / e.part.rInt;
     }
-    const info = { current: i, power: 0, brightness: 0 };
+    const info = { current: i, volts: e.part.kind === 'source' ? e.volts - Math.abs(i) * e.part.rInt : Math.abs(vd), power: 0, brightness: 0 };
     if (e.part.kind === 'load') {
-      info.power = i * i * e.part.ohms;
+      info.power = i * i * e.ohms;
       if (e.type === 'bulb') info.brightness = Math.min(1.2, info.power / ((9 * 9) / 30));
       if (e.type === 'motor') info.brightness = Math.min(1.2, Math.abs(i) / 0.45);
     }
     if (e.part.kind === 'led') {
+      info.power = Math.max(0, i) * Math.abs(vd);
       info.brightness = Math.min(1.2, Math.max(0, i) / 0.02);
       info.fried = i > 0.04;
     }
     if (e.part.kind === 'source') {
+      info.power = Math.abs(i) * info.volts;
       info.short = Math.abs(i) > 4;
       if (info.short) result.shorts = true;
     }

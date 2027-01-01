@@ -1,10 +1,13 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { PARTS, simulate } from './engine.js';
 
 const CELL = 72;
 const INK = '#111';
 
-export function TileArt({ type, rot = 0, on, info = {}, live = false, size = CELL, preview = false }) {
+export const LED_COLORS = { 2: { name: 'Red', fill: '#FF5C5C', glow: '#FF3B3B' }, 2.2: { name: 'Green', fill: '#5CE08A', glow: '#2BD96B' }, 3: { name: 'Blue', fill: '#6F9BFF', glow: '#3B7BFF' } };
+
+export function TileArt({ type, rot = 0, on, info = {}, live = false, size = CELL, preview = false, cell = {}, selected = false }) {
+  const upright = (cx, cy) => `rotate(${-rot * 90} ${cx} ${cy})`;
   const wireColor = live ? '#C6FF3D' : '#E9C46A';
   const w = (d, k) => (
     <g key={k}>
@@ -45,7 +48,7 @@ export function TileArt({ type, rot = 0, on, info = {}, live = false, size = CEL
           <rect x="20" y="14" width="32" height="44" rx="5" fill={info.short ? '#E74132' : INK} stroke={INK} strokeWidth="2" />
           <rect x="20" y="14" width="32" height="14" rx="5" fill="#C6FF3D" stroke={INK} strokeWidth="2" />
           <text x="36" y="25" textAnchor="middle" fontSize="12" fontWeight="800" fill={INK} transform={`rotate(${-rot * 90} 36 21)`}>+</text>
-          <text x="36" y="48" textAnchor="middle" fontSize="9" fontFamily="JetBrains Mono" fill="#fff" transform={`rotate(${-rot * 90} 36 45)`}>9V</text>
+          <text x="36" y="48" textAnchor="middle" fontSize="9" fontFamily="JetBrains Mono" fill="#fff" transform={upright(36, 45)}>{cell.volts ?? 9}V</text>
         </>
       );
       break;
@@ -72,17 +75,19 @@ export function TileArt({ type, rot = 0, on, info = {}, live = false, size = CEL
           <rect x="24" y="31" width="24" height="5" fill="#F57C00" />
           <rect x="24" y="40" width="24" height="5" fill="#8B4513" />
           <rect x="24" y="12" width="24" height="48" rx="8" fill="none" stroke={INK} strokeWidth="3" />
+          <text x="62" y="40" textAnchor="middle" fontSize="9" fontWeight="700" fontFamily="JetBrains Mono" fill="#F0EDE4" transform={upright(62, 37)}>{cell.ohms ?? 330}Ω</text>
         </>
       );
       break;
     case 'led': {
       const b = Math.min(1, info.brightness || 0);
+      const lc = LED_COLORS[cell.vf ?? 2] || LED_COLORS[2];
       body = (
         <>
           {lead('M36 0V22')}
           {lead('M36 50V72')}
-          {b > 0.02 && !info.fried && <circle cx="36" cy="36" r={16 + b * 18} fill="#F500A5" opacity={0.2 + b * 0.4} />}
-          <path d="M22 24H50L36 48Z" fill={info.fried ? '#444' : b > 0.02 ? '#FF5CC8' : '#F0A3D0'} stroke={INK} strokeWidth="3" strokeLinejoin="round" />
+          {b > 0.02 && !info.fried && <circle cx="36" cy="36" r={16 + b * 18} fill={lc.glow} opacity={0.2 + b * 0.4} />}
+          <path d="M22 24H50L36 48Z" fill={info.fried ? '#444' : b > 0.02 ? lc.fill : '#ddd'} stroke={INK} strokeWidth="3" strokeLinejoin="round" />
           <path d="M22 50H50" stroke={INK} strokeWidth="4" />
           <path d="M54 26l8-6M56 34l8-6" stroke={INK} strokeWidth="2" />
           {info.fried && <text x="60" y="66" fontSize="14">💥</text>}
@@ -122,8 +127,9 @@ export function TileArt({ type, rot = 0, on, info = {}, live = false, size = CEL
   }
   const scale = size / CELL;
   return (
-    <g transform={`scale(${scale}) rotate(${rot * 90} 36 36)`} opacity={preview ? 0.55 : 1}>
-      {body}
+    <g transform={`scale(${scale})`} opacity={preview ? 0.55 : 1}>
+      {selected && <rect x="2" y="2" width="68" height="68" rx="10" fill="rgba(245,0,165,.12)" stroke="#F500A5" strokeWidth="3" strokeDasharray="6 4" />}
+      <g transform={`rotate(${rot * 90} 36 36)`}>{body}</g>
     </g>
   );
 }
@@ -137,7 +143,7 @@ export function PartIcon({ type, size = 44 }) {
 }
 
 const TOOL_HELP = {
-  hand: 'Hand: click switches to flip them, click other parts to rotate.',
+  hand: 'Select & move: click a part to inspect it (switches flip), or drag it to a new spot.',
   rotate: 'Rotate: click any part to turn it 90°.',
   erase: 'Eraser: click a part to remove it.',
 };
@@ -166,7 +172,11 @@ export default function CircuitBoard({
   const [tool, setTool] = useState(palette[0] || 'hand');
   const [rot, setRot] = useState(0);
   const [hover, setHover] = useState(null);
-  const [note, setNote] = useState('Pick a part from the toolbox, then click the mat to place it.');
+  const [note, setNote] = useState('Pick a part from the toolbox, then click or drag it onto the mat.');
+  const [selected, setSelected] = useState(null);
+  const [dragFrom, setDragFrom] = useState(null);
+  const drag = useRef(null);
+  const suppressClick = useRef(false);
   const lockedSet = useMemo(() => new Set(locked), [locked]);
   const sim = useMemo(() => simulate(cells), [cells]);
 
@@ -177,12 +187,80 @@ export default function CircuitBoard({
 
   useEffect(() => {
     const onKey = (e) => {
-      if (e.target.tagName === 'INPUT') return;
-      if (e.key === 'r' || e.key === 'R') setRot((r) => (r + 1) % 4);
+      if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
+      if (e.key === 'r' || e.key === 'R') {
+        if (selected && cells[selected] && !lockedSet.has(selected)) rotateCell(selected);
+        else setRot((r) => (r + 1) % 4);
+      }
+      if ((e.key === 'Delete' || e.key === 'Backspace') && selected) {
+        e.preventDefault();
+        removeCell(selected);
+      }
+      if (e.key === 'Escape') setSelected(null);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, []);
+  });
+
+  useEffect(() => {
+    const onMove = (e) => {
+      const d = drag.current;
+      if (!d) return;
+      if (!d.moving && Math.hypot(e.clientX - d.x, e.clientY - d.y) > 6) {
+        d.moving = true;
+        setDragFrom(d.from);
+      }
+      if (d.moving) {
+        const el = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-key]');
+        if (el) setHover(el.dataset.key);
+      }
+    };
+    const onUp = (e) => {
+      const d = drag.current;
+      drag.current = null;
+      if (!d || !d.moving) return;
+      setDragFrom(null);
+      suppressClick.current = true;
+      setTimeout(() => (suppressClick.current = false), 0);
+      const el = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-key]');
+      if (el && el.dataset.key !== d.from) moveCell(d.from, el.dataset.key);
+    };
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    return () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+    };
+  });
+
+  function rotateCell(key) {
+    setCells((c) => ({ ...c, [key]: { ...c[key], rot: (c[key].rot + 1) % 4 } }));
+    setNote('Rotated 90°.');
+  }
+
+  function removeCell(key) {
+    if (!cells[key]) return;
+    if (lockedSet.has(key)) return setNote('That piece is bolted down 🔩.');
+    const next = { ...cells };
+    delete next[key];
+    setCells(next);
+    setSelected((s) => (s === key ? null : s));
+    setNote('Removed.');
+  }
+
+  function moveCell(from, to) {
+    if (lockedSet.has(from) || lockedSet.has(to)) return setNote('That piece is bolted down 🔩.');
+    if (cells[to]) return setNote('That spot is taken — drop it on an empty square.');
+    const next = { ...cells, [to]: cells[from] };
+    delete next[from];
+    setCells(next);
+    setSelected(to);
+    setNote(`${PARTS[cells[from].type].name} moved.`);
+  }
+
+  function updateCell(key, patch) {
+    setCells((c) => ({ ...c, [key]: { ...c[key], ...patch } }));
+  }
 
   const counts = useMemo(() => {
     const c = {};
@@ -207,26 +285,34 @@ export default function CircuitBoard({
   }
 
   function clickCell(key) {
+    if (suppressClick.current) return;
     const cell = cells[key];
-    if (tool === 'erase') {
-      if (!cell) return;
-      if (lockedSet.has(key)) return setNote('That piece is bolted down 🔩.');
-      const next = { ...cells };
-      delete next[key];
-      setCells(next);
-      return setNote('Removed.');
-    }
-    if (tool === 'hand' || tool === 'rotate') {
-      if (!cell) return setNote(TOOL_HELP[tool]);
-      if (tool === 'hand' && cell.type === 'switch') {
-        setCells((c) => ({ ...c, [key]: { ...cell, on: !cell.on } }));
+    if (tool === 'erase') return removeCell(key);
+    if (tool === 'hand') {
+      if (!cell) {
+        setSelected(null);
+        return setNote(TOOL_HELP.hand);
+      }
+      setSelected(key);
+      if (cell.type === 'switch') {
+        updateCell(key, { on: !cell.on });
         return setNote(cell.on ? 'Switch opened — gap in the circuit.' : 'Switch closed — path complete.');
       }
+      return setNote(`${PARTS[cell.type].name} selected. Adjust it below, press R to rotate or Delete to remove.`);
+    }
+    if (tool === 'rotate') {
+      if (!cell) return setNote(TOOL_HELP.rotate);
       if (lockedSet.has(key)) return setNote('That piece is bolted down 🔩.');
-      setCells((c) => ({ ...c, [key]: { ...cell, rot: (cell.rot + 1) % 4 } }));
-      return setNote('Rotated 90°.');
+      setSelected(key);
+      return rotateCell(key);
     }
     place(key, tool);
+    setSelected(key);
+  }
+
+  function startDrag(e, key) {
+    if (!cells[key] || lockedSet.has(key) || tool === 'erase') return;
+    drag.current = { from: key, x: e.clientX, y: e.clientY, moving: false };
   }
 
   function onDrop(e, key) {
@@ -249,7 +335,7 @@ export default function CircuitBoard({
         </div>
         <div className="tool-row">
           {[
-            ['hand', '✋', 'Hand (flip switches)'],
+            ['hand', '✋', 'Select & move (flip switches)'],
             ['rotate', '⟳', 'Rotate'],
             ['erase', '⌫', 'Eraser'],
           ].map(([t, icon, label]) => (
@@ -292,7 +378,7 @@ export default function CircuitBoard({
               <span key={i}>{i}</span>
             ))}
           </div>
-          <svg viewBox={`0 0 ${W} ${H}`} className="mat-svg" role="grid" aria-label="Circuit mat">
+          <svg viewBox={`0 0 ${W} ${H}`} className={`mat-svg ${dragFrom ? 'dragging' : ''}`} role="grid" aria-label="Circuit mat">
             <defs>
               <pattern id="minor" width={CELL / 4} height={CELL / 4} patternUnits="userSpaceOnUse">
                 <path d={`M ${CELL / 4} 0 L 0 0 0 ${CELL / 4}`} fill="none" stroke="#C6FF3D" strokeOpacity=".12" strokeWidth="1" />
@@ -316,7 +402,9 @@ export default function CircuitBoard({
                   <g
                     key={key}
                     transform={`translate(${c * CELL} ${r * CELL})`}
+                    data-key={key}
                     onClick={() => clickCell(key)}
+                    onPointerDown={(e) => startDrag(e, key)}
                     onMouseEnter={() => setHover(key)}
                     onMouseLeave={() => setHover((h) => (h === key ? null : h))}
                     onDragOver={(e) => { e.preventDefault(); setHover(key); }}
@@ -329,8 +417,9 @@ export default function CircuitBoard({
                   >
                     <rect width={CELL} height={CELL} fill={isHover ? 'rgba(198,255,61,.14)' : 'transparent'} />
                     {lockedSet.has(key) && <rect x="3" y="3" width={CELL - 6} height={CELL - 6} rx="6" fill="rgba(0,0,0,.18)" />}
-                    {cell && <TileArt type={cell.type} rot={cell.rot} on={cell.on} info={sim.elements[key]} live={sim.live.has(key)} />}
-                    {!cell && isHover && PARTS[tool] && <TileArt type={tool} rot={rot} preview />}
+                    {cell && <g opacity={dragFrom === key ? 0.3 : 1}><TileArt type={cell.type} rot={cell.rot} on={cell.on} cell={cell} info={sim.elements[key]} live={sim.live.has(key)} selected={selected === key} /></g>}
+                    {!cell && isHover && dragFrom && cells[dragFrom] && <TileArt type={cells[dragFrom].type} rot={cells[dragFrom].rot} cell={cells[dragFrom]} preview />}
+                    {!cell && isHover && !dragFrom && PARTS[tool] && <TileArt type={tool} rot={rot} preview />}
                     {lockedSet.has(key) && <circle cx="8" cy="8" r="3" fill="#C6FF3D" opacity=".7" />}
                   </g>
                 );
@@ -341,10 +430,90 @@ export default function CircuitBoard({
         <div className={`mat-status ${sim.shorts ? 'bad' : sim.anyLit ? 'good' : ''}`} role="status" aria-live="polite">
           {sim.shorts ? '⚠ SHORT CIRCUIT — the battery is overheating! Current is skipping the load.' : note}
         </div>
+        {selected && cells[selected] && (
+          <Inspector
+            cell={cells[selected]}
+            info={sim.elements[selected]}
+            locked={lockedSet.has(selected)}
+            onChange={(patch) => updateCell(selected, patch)}
+            onRotate={() => rotateCell(selected)}
+            onRemove={() => removeCell(selected)}
+            onClose={() => setSelected(null)}
+          />
+        )}
         <div className="mat-actions">
-          <button className="btn btn-sm btn-outline" onClick={() => { setCells(initial); setNote('Reset.'); }}>↺ Reset mat</button>
+          <button className="btn btn-sm btn-outline" onClick={() => { setCells(initial); setSelected(null); setNote('Workspace reset.'); }}>↺ Reset workspace</button>
+          <button className="btn btn-sm btn-outline" onClick={() => { setTool('hand'); setNote(TOOL_HELP.hand); }}>✋ Select & move</button>
         </div>
       </div>
+    </div>
+  );
+}
+
+function fmt(n, unit) {
+  const a = Math.abs(n || 0);
+  if (unit === 'A') return a < 1 ? `${(a * 1000).toFixed(1)} mA` : `${a.toFixed(2)} A`;
+  if (unit === 'W') return a < 1 ? `${(a * 1000).toFixed(0)} mW` : `${a.toFixed(2)} W`;
+  return `${a.toFixed(2)} ${unit}`;
+}
+
+const SETTINGS = {
+  battery: { field: 'volts', label: 'Voltage', min: 1.5, max: 12, step: 0.5, unit: 'V', def: 9 },
+  resistor: { field: 'ohms', label: 'Resistance', min: 10, max: 1000, step: 10, unit: 'Ω', def: 330 },
+  bulb: { field: 'ohms', label: 'Bulb resistance', min: 10, max: 100, step: 5, unit: 'Ω', def: 30 },
+  motor: { field: 'ohms', label: 'Motor resistance', min: 10, max: 60, step: 5, unit: 'Ω', def: 20 },
+};
+
+function Inspector({ cell, info = {}, locked, onChange, onRotate, onRemove, onClose }) {
+  const part = PARTS[cell.type];
+  const set = SETTINGS[cell.type];
+  const isWire = part.kind === 'wire';
+  const value = set ? cell[set.field] ?? set.def : null;
+  let status = '';
+  if (cell.type === 'bulb') status = (info.brightness || 0) > 0.05 ? `Glowing at ${Math.round(Math.min(1, info.brightness) * 100)}% brightness` : 'Off — no current';
+  if (cell.type === 'led') status = info.fried ? '💥 Too much current! Add resistance.' : (info.brightness || 0) > 0.05 ? 'Lit — current flows anode → cathode' : 'Dark — reversed, or no complete path';
+  if (cell.type === 'motor') status = (info.brightness || 0) > 0.05 ? 'Spinning' : 'Stopped';
+  if (cell.type === 'battery') status = info.short ? '⚠ Short circuit!' : Math.abs(info.current || 0) > 0.001 ? 'Supplying current' : 'Idle — no complete loop';
+  if (cell.type === 'switch') status = cell.on ? 'Closed — current can pass' : 'Open — gap in the circuit';
+  return (
+    <div className="inspector" role="region" aria-label={`${part.name} settings`}>
+      <div className="inspector-head">
+        <div>
+          <span className="mono small muted">INSPECTOR</span>
+          <strong>{part.name}</strong>
+          {status && <span className="small">{status}</span>}
+        </div>
+        <button className="modal-x static" onClick={onClose} aria-label="Close inspector">✕</button>
+      </div>
+      {!isWire && cell.type !== 'switch' && (
+        <div className="inspector-meters">
+          <div><span className="mono small">VOLTAGE</span><strong className="mono">{fmt(info.volts, 'V')}</strong></div>
+          <div><span className="mono small">CURRENT</span><strong className="mono">{fmt(info.current, 'A')}</strong></div>
+          <div><span className="mono small">POWER</span><strong className="mono">{fmt(info.power, 'W')}</strong></div>
+        </div>
+      )}
+      {set && !locked && (
+        <label className="inspector-slider">
+          <span>{set.label}: <strong className="mono">{value} {set.unit}</strong></span>
+          <input type="range" min={set.min} max={set.max} step={set.step} value={value} onChange={(e) => onChange({ [set.field]: Number(e.target.value) })} style={{ '--pct': `${((value - set.min) / (set.max - set.min)) * 100}%` }} />
+        </label>
+      )}
+      {cell.type === 'led' && !locked && (
+        <div className="seg">
+          {Object.entries(LED_COLORS).map(([vf, c]) => (
+            <button key={vf} className={(cell.vf ?? 2) === Number(vf) ? 'on' : ''} onClick={() => onChange({ vf: Number(vf) })}>
+              <i className="swatch" style={{ background: c.glow }} /> {c.name} · {vf} V
+            </button>
+          ))}
+        </div>
+      )}
+      {cell.type === 'switch' && <button className="btn btn-sm btn-lime" onClick={() => onChange({ on: !cell.on })}>{cell.on ? 'Open switch' : 'Close switch'}</button>}
+      {!locked && (
+        <div className="q-actions" style={{ marginTop: 4 }}>
+          <button className="btn btn-sm btn-outline" onClick={onRotate}>⟳ Rotate (R)</button>
+          <button className="btn btn-sm btn-outline" onClick={onRemove}>⌫ Remove (Delete)</button>
+        </div>
+      )}
     </div>
   );
 }

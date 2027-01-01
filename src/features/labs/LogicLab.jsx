@@ -1,3 +1,4 @@
+import { useRememberLab } from '../../lib/useRememberLab.js';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { GATES, GateSymbol } from '../experiments/LogicGates.jsx';
@@ -15,6 +16,7 @@ const puzzles = [
 const rows = [0, 1, 2, 3, 4, 5, 6, 7].map((n) => [(n >> 2) & 1, (n >> 1) & 1, n & 1]);
 
 export default function LogicLab() {
+  useRememberLab('/labs/logic', 'Logic Lab');
   const { setFlag } = useProgress();
   const [pi, setPi] = useState(0);
   const [g1, setG1] = useState('AND');

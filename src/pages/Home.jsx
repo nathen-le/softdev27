@@ -3,9 +3,11 @@ import { Link } from 'react-router-dom';
 import PartArt from '../components/PartArt.jsx';
 import MagazineCover from '../components/MagazineCover.jsx';
 import Character from '../components/Character.jsx';
-import { units, lessonOrder, lessons } from '../data/curriculum.js';
+import WelcomeBack from '../components/WelcomeBack.jsx';
+import WelcomeModal from '../components/WelcomeModal.jsx';
+import { lessonOrder, lessons, units } from '../data/curriculum.js';
 import { caseForToday, dailyQuestionFor } from '../data/mysteries.js';
-import { useProgress } from '../context/ProgressContext.jsx';
+import { resumeTarget, useProgress } from '../context/ProgressContext.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 
 const floaters = [
@@ -21,7 +23,7 @@ const floaters = [
   { part: 'capacitor', bg: '#F0EDE4', x: 52, y: -2, r: -3, d: 0.5, to: '/museum#capacitor', label: 'Capacitor' },
 ];
 
-function Hero() {
+function Hero({ cta }) {
   const ref = useRef(null);
   const [m, setM] = useState({ x: 0, y: 0 });
 
@@ -68,8 +70,8 @@ function Hero() {
             virtual lab. No kit. No cost. No fear of frying anything.
           </p>
           <div className="hero-cta">
-            <Link to="/lesson/1.1" className="btn btn-ink btn-lg">Start Issue 01 →</Link>
-            <Link to="/labs/circuit" className="btn btn-outline btn-lg">Open the Playground</Link>
+            <Link to={cta.href} className="btn btn-ink btn-lg">{cta.label}</Link>
+            <Link to="/experiment" className="btn btn-outline btn-lg">Open the Playground</Link>
           </div>
         </div>
       </div>
@@ -97,25 +99,13 @@ export default function Home() {
   const { progress } = useProgress();
   const { user } = useAuth();
   const today = caseForToday();
-  const nextId = lessonOrder.find((id) => !progress.lessons?.[id]?.completedAt) || '6.3';
-  const next = lessons[nextId];
-  const started = Object.keys(progress.lessons || {}).length > 0;
+  const started = Object.keys(progress.lessons || {}).length > 0 || Boolean(progress.last) || (progress.days || []).length > 0;
 
   return (
     <>
-      <Hero />
-
-      {started && (
-        <section className="container continue-strip">
-          <div>
-            <span className="mono small muted">PICK UP WHERE YOU LEFT OFF</span>
-            <h3>
-              Lesson {next.id} · {next.title}
-            </h3>
-          </div>
-          <Link className="btn btn-lime" to={`/lesson/${next.id}`}>Continue →</Link>
-        </section>
-      )}
+      {started && <WelcomeBack />}
+      <WelcomeModal show={!started} />
+      <Hero cta={started ? { href: resumeTarget(progress, lessons, lessonOrder).href, label: 'Continue learning →' } : { href: '/lesson/1.1', label: 'Start Issue 01 →' }} />
 
       <section className="container section why">
         <div className="why-grid">
@@ -194,7 +184,7 @@ export default function Home() {
         <h2 className="display-2">Four labs with no wrong answers.</h2>
         <div className="lab-cards">
           {[
-            ['/labs/circuit', 'Circuit Playground', 'Drag parts onto the cutting mat and build real circuits.', 'bulb', '#C6FF3D'],
+            ['/experiment', 'Circuit Playground', 'Drag parts onto the cutting mat and build real circuits.', 'bulb', '#C6FF3D'],
             ['/labs/logic', 'Logic Lab', 'Wire up gates and crack logic puzzles.', 'ic', '#344AC4'],
             ['/labs/sound', 'Sound Lab', 'A retro synth that shows you what sound looks like.', 'speaker', '#F500A5'],
             ['/labs/build', 'Motherboard Playground', 'Build, customize and share your dream PC.', 'motherboard', '#E74132'],

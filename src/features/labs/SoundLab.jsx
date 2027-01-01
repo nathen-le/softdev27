@@ -1,3 +1,4 @@
+import { useRememberLab } from '../../lib/useRememberLab.js';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useProgress } from '../../context/ProgressContext.jsx';
@@ -48,6 +49,7 @@ function Knob({ label, value, min, max, onChange, format = (v) => v }) {
 }
 
 export default function SoundLab() {
+  useRememberLab('/labs/sound', 'Sound Lab');
   const { setFlag } = useProgress();
   const ctx = useRef(null);
   const nodes = useRef({});

@@ -86,7 +86,7 @@ export default function PCAssembly({ caseColor = '#111', rgb = '#F500A5', accent
   const [postLine, setPostLine] = useState(0);
   const allIn = installed.length === STEPS.length;
 
-  useEffect(() => onInstalled?.(installed), [installed, onInstalled]);
+  useEffect(() => { onInstalled?.(installed); }, [installed, onInstalled]);
 
   function tryInstall(partId, slotId) {
     if (!partId) return setMsg('Select a part from the tray first.');

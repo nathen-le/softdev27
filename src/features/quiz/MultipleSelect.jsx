@@ -1,5 +1,5 @@
 export default function MultipleSelect({ question, value = [], onChange, locked }) {
-  const toggle = (id) => onChange(value.includes(id) ? value.filter((v) => v !== id) : [...value, id]);
+  const toggle = (id) => onChange((cur = []) => (cur.includes(id) ? cur.filter((v) => v !== id) : [...cur, id]));
   return (
     <div className="q-options" role="group" aria-label="Select all that apply">
       <p className="mono small muted">SELECT ALL THAT APPLY</p>

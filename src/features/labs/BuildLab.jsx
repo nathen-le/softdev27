@@ -1,3 +1,4 @@
+import { useRememberLab } from '../../lib/useRememberLab.js';
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import PCAssembly from './PCAssembly.jsx';
@@ -108,6 +109,7 @@ function drawCard(canvas, { name, caseColor, rgb, theme, username, level, lesson
 }
 
 export default function BuildLab() {
+  useRememberLab('/labs/build', 'Motherboard Playground');
   const { progress, xp, addBuild } = useProgress();
   const { profile } = useAuth();
   const toast = useToast();
