@@ -1,6 +1,29 @@
 import { Link } from 'react-router-dom';
 import Character from '../components/Character.jsx';
 import { characters } from '../data/characters.js';
+import { badges } from '../data/badges.js';
+import { exhibits } from '../data/museum.js';
+import { cases } from '../data/mysteries.js';
+import { careers } from '../data/careers.js';
+import { quizzes } from '../data/quizzes.js';
+import { lessonOrder, lessons } from '../data/curriculum.js';
+
+const vocabCount = new Set(lessonOrder.flatMap((id) => lessons[id].vocab.map(([t]) => t.toLowerCase()))).size;
+const questionCount = Object.values(quizzes).reduce((a, q) => a + q.length, 0);
+
+const challenge = [
+  ['Learn', 'A four-step loop in every lesson (read → vocabulary → experiment → quiz). Every quiz answer explains why, and a Continue button always knows what’s next.', '/chapters', 'Chapters'],
+  ['Teach', 'Classroom mode: teachers create a class code, assign lessons, and see every student’s progress, streaks and the class’s most-missed questions. It exports to CSV or prints.', '/classroom', 'Classroom'],
+  ['Practice', 'A spaced-repetition flashcard deck built from every lesson’s vocabulary, plus a mistake bank that re-asks exactly the questions a student missed.', '/practice', 'Practice Hub'],
+  ['Develop new skills', 'Twenty hands-on experiments, a real circuit simulator, a PC-building bench, a skill-mastery radar, certificates, and a careers roadmap that reaches past the classroom.', '/careers', 'Careers'],
+];
+
+const centered = [
+  ['Engaging', 'Magazine-style issues, collectible stickers, streaks, daily case files, a synth and a build-your-own-PC bench.'],
+  ['Effective', 'Active learning (doing beats reading), immediate explanatory feedback, spaced repetition, and visible first-try → best improvement.'],
+  ['User-centered', 'A one-question welcome, resume-where-you-left-off, a mobile-first toolbox, reading settings, read-aloud, offline install, and kid-safe community features.'],
+  ['Accessible', 'Free, no kit, no account required. Keyboard and screen-reader friendly, high-contrast and easy-read modes, and it works offline on school Chromebooks and phones.'],
+];
 
 const palette = [
   ['#E74132', 'Signal Red', 'Warnings, energy, Issue 02'],
@@ -48,6 +71,26 @@ export default function About() {
         </div>
       </section>
 
+      <section className="section tsa">
+        <p className="kicker mono">THE CHALLENGE</p>
+        <h2 className="display-2">“Improve how people learn, teach, practice, or develop new skills.”</h2>
+        <p className="lead">The educational challenge we chose: <strong>electronics is intimidating, expensive and theory-heavy</strong>, so most 12–18 year olds never get hands-on with it. Here’s how CircuitCraft answers every part of the prompt.</p>
+        <div className="tsa-grid">
+          {challenge.map(([t, d, to, label]) => (
+            <Link key={t} to={to} className="tsa-card">
+              <span className="mono small">{t.toUpperCase()}</span>
+              <p>{d}</p>
+              <span className="mono small tsa-link">Open {label} →</span>
+            </Link>
+          ))}
+        </div>
+        <div className="tsa-pills">
+          {centered.map(([t, d]) => (
+            <div key={t}><strong>{t}</strong><span className="small">{d}</span></div>
+          ))}
+        </div>
+      </section>
+
       <section className="section">
         <p className="kicker mono">THE PALETTE</p>
         <h2 className="display-3">Colors that mean something</h2>
@@ -65,12 +108,14 @@ export default function About() {
 
       <section className="section facts">
         {[
-          ['20', 'lessons across 6 issues'],
-          ['20', 'interactive experiments'],
-          ['100', 'Brain.exe quiz questions'],
-          ['22', 'collectible stickers'],
-          ['16', 'museum exhibits'],
-          ['12', 'rotating case files'],
+          [lessonOrder.length, 'lessons across 6 issues'],
+          [lessonOrder.length, 'interactive experiments'],
+          [questionCount, 'Brain.exe quiz questions'],
+          [vocabCount, 'glossary terms & flashcards'],
+          [badges.length, 'collectible stickers'],
+          [exhibits.length, 'museum exhibits'],
+          [cases.length, 'rotating case files'],
+          [careers.length, 'career paths'],
         ].map(([n, t]) => (
           <div key={t}><strong>{n}</strong><span>{t}</span></div>
         ))}

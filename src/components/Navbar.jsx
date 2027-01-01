@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import Logo from './Logo.jsx';
+import A11yMenu from './A11yMenu.jsx';
 import { Avatar } from './Character.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { currentStreak, levelFor, useProgress } from '../context/ProgressContext.jsx';
@@ -8,10 +9,10 @@ import { currentStreak, levelFor, useProgress } from '../context/ProgressContext
 const links = [
   ['/chapters', 'Chapters'],
   ['/experiment', 'Experiment'],
+  ['/practice', 'Practice'],
   ['/labs', 'Labs'],
-  ['/museum', 'Museum'],
-  ['/case-files', 'Case Files'],
   ['/notebook', 'Notebook'],
+  ['/careers', 'Careers'],
   ['/friends', 'Community'],
 ];
 
@@ -43,10 +44,26 @@ export default function Navbar() {
             </li>
           ))}
           <li className="nav-mobile-only">
+            <NavLink to="/museum">Museum</NavLink>
+          </li>
+          <li className="nav-mobile-only">
+            <NavLink to="/case-files">Case Files</NavLink>
+          </li>
+          <li className="nav-mobile-only">
+            <NavLink to="/glossary">Glossary</NavLink>
+          </li>
+          <li className="nav-mobile-only">
+            <NavLink to="/families">For families</NavLink>
+          </li>
+          <li className="nav-mobile-only">
+            <NavLink to="/classroom">For teachers</NavLink>
+          </li>
+          <li className="nav-mobile-only">
             <NavLink to="/about">About</NavLink>
           </li>
         </ul>
         <div className="nav-right">
+          <A11yMenu />
           {xp > 0 && (
           <Link to="/notebook" className="xp-pill" title={`Level ${lvl.level} · ${lvl.title}`}>
             <span className="xp-level">LV {lvl.level}</span>

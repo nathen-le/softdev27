@@ -9,6 +9,10 @@ import { cases } from '../data/mysteries.js';
 import { levelFor, lessonsCompleted, useProgress } from '../context/ProgressContext.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { CourseProgress, Improvements, StreakCard } from '../components/ProgressWidgets.jsx';
+import SkillRadar from '../components/SkillRadar.jsx';
+import { downloadCertificate } from '../lib/certificate.js';
+import { load, save } from '../lib/storage.js';
+import { useState } from 'react';
 
 function Spine({ unit, progress }) {
   const done = unit.lessons.filter((l) => progress.lessons?.[l]?.completedAt).length;
@@ -23,7 +27,18 @@ function Spine({ unit, progress }) {
 
 export default function Notebook() {
   const { progress, xp } = useProgress();
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
+  const [certName, setCertName] = useState(() => load('circuitcraft-cert-name', '') || profile?.displayName || '');
+  const unitDone = (u) => u.lessons.every((l) => progress.lessons?.[l]?.completedAt);
+  const allDone = lessonOrder.every((id) => progress.lessons?.[id]?.completedAt);
+  function cert(u) {
+    save('circuitcraft-cert-name', certName);
+    if (u === 'all') {
+      downloadCertificate({ name: certName, title: 'The Complete CircuitCraft Course', subtitle: '20 lessons · 20 experiments · 6 issues of electronics and computer hardware', skills: real.map((x) => x.title), color: '#F500A5' }, 'circuitcraft-course-certificate.png');
+    } else {
+      downloadCertificate({ name: certName, title: `Issue ${String(u.id).padStart(2, '0')}: ${u.title}`, subtitle: u.purpose, skills: u.lessons.map((l) => lessons[l].title), color: u.cover.bg === '#111111' ? '#C6FF3D' : u.cover.bg }, `circuitcraft-issue-${u.id}-certificate.png`);
+    }
+  }
   const lvl = levelFor(xp);
   const real = units.filter((u) => !u.special);
   const isRead = (u) => u.lessons.every((l) => progress.lessons?.[l]?.completedAt);
@@ -56,6 +71,10 @@ export default function Notebook() {
           <div className="report">
             <StreakCard progress={progress} />
             <div className="report-card"><CourseProgress progress={progress} xp={xp} /></div>
+            <div className="report-card radar-card">
+              <p className="mono small">SKILL MASTERY</p>
+              <SkillRadar progress={progress} size={300} />
+            </div>
             <div className="report-card">
               <p className="mono small">QUIZ IMPROVEMENT · FIRST TRY → BEST</p>
               <Improvements progress={progress} limit={6} />
@@ -77,6 +96,33 @@ export default function Notebook() {
             <div className="shelf">
               <span className="shelf-label mono small">UP NEXT</span>
               <div className="shelf-books">{unread.map((u) => <Spine key={u.id} unit={u} progress={progress} />)}</div>
+            </div>
+          </div>
+        </section>
+
+        <section className="nb-section">
+          <h2 className="nb-h">Certificates</h2>
+          <div className="cert-name">
+            <label className="field">
+              <span className="small">Name on your certificates (first name or nickname)</span>
+              <input value={certName} maxLength={40} onChange={(e) => setCertName(e.target.value)} placeholder="Your name" />
+            </label>
+          </div>
+          <div className="certs">
+            {real.map((u) => {
+              const ok = unitDone(u);
+              return (
+                <div key={u.id} className={`cert ${ok ? 'earned' : ''}`} style={{ '--cc': u.cover.bg }}>
+                  <span className="mono small">ISSUE {String(u.id).padStart(2, '0')}</span>
+                  <strong>{u.title}</strong>
+                  {ok ? <button className="btn btn-sm btn-ink" onClick={() => cert(u)}>⬇ Download</button> : <span className="small muted">🔒 Finish all {u.lessons.length} lessons</span>}
+                </div>
+              );
+            })}
+            <div className={`cert big ${allDone ? 'earned' : ''}`} style={{ '--cc': '#F500A5' }}>
+              <span className="mono small">THE WHOLE COURSE</span>
+              <strong>CircuitCraft Certified Engineer</strong>
+              {allDone ? <button className="btn btn-sm btn-ink" onClick={() => cert('all')}>⬇ Download</button> : <span className="small muted">🔒 {lessonsCompleted(progress)}/20 lessons</span>}
             </div>
           </div>
         </section>

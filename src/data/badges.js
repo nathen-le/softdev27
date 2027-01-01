@@ -31,6 +31,8 @@ export const badges = [
   { id: 'logic-lord', name: 'Gate Crasher', desc: 'Solve a Logic Lab puzzle.', color: '#344AC4', shape: 'square', icon: 'gate', check: (p) => Boolean(p.flags?.logicLab) },
   { id: 'maestro', name: 'Maestro', desc: 'Play a tune in the Sound Lab.', color: '#F500A5', shape: 'burst', icon: 'wave', check: (p) => Boolean(p.flags?.soundLab) },
   { id: 'curator', name: 'Curator', desc: 'Visit every exhibit in the Component Museum.', color: '#F0EDE4', shape: 'hex', icon: 'museum', check: (p, ctx) => (p.museumVisited || []).length >= (ctx?.museumCount || 16) },
+  { id: 'practice-25', name: 'Practice Makes Perfect', desc: 'Complete 25 practice reviews.', color: '#C6FF3D', shape: 'star', icon: 'brain', check: (p) => Object.values(p.practice || {}).reduce((a, b) => a + b, 0) >= 25 },
+  { id: 'class-act', name: 'Class Act', desc: 'Join a teacher’s class.', color: '#FFD23F', shape: 'square', icon: 'people', check: (p) => Boolean(p.flags?.classJoined) },
   { id: 'social-circuit', name: 'Social Circuit', desc: 'Add your first friend.', color: '#344AC4', shape: 'burst', icon: 'people', check: (p) => Boolean(p.flags?.friend) },
 ];
 

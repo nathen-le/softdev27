@@ -21,6 +21,9 @@ export const emptyProgress = () => ({
   streak: { last: null, count: 0, best: 0 },
   days: [],
   last: null,
+  cards: {},
+  mistakes: {},
+  practice: {},
 });
 
 export function computeXP(p) {
@@ -39,14 +42,14 @@ export function computeXP(p) {
 
 export function levelFor(xp) {
   let level = 1;
-  let need = 150;
+  let need = 200;
   let floor = 0;
   while (xp >= floor + need) {
     floor += need;
     level += 1;
-    need += 50;
+    need += 100;
   }
-  const titles = ['Curious Tinkerer', 'Spark Apprentice', 'Circuit Builder', 'Logic Wrangler', 'Hardware Hacker', 'Systems Engineer', 'Chief Engineer', 'Legendary Maker'];
+  const titles = ['Curious Tinkerer', 'Spark Apprentice', 'Wire Wrangler', 'Circuit Builder', 'Logic Whiz', 'Hardware Hacker', 'Systems Engineer', 'Senior Engineer', 'Chief Engineer', 'Legendary Maker'];
   return { level, title: titles[Math.min(level - 1, titles.length - 1)], into: xp - floor, need };
 }
 
@@ -63,7 +66,7 @@ export function resumeTarget(p, lessonsById, order) {
   if (last && last.kind === 'lab') return { href: last.href, title: last.label, step: 'Back to the lab' };
   let id = last && last.kind === 'lesson' ? last.id : null;
   if (!id || p.lessons?.[id]?.completedAt) id = order.find((x) => !p.lessons?.[x]?.completedAt) || null;
-  if (!id) return { href: '/notebook', title: 'Every lesson complete!', step: 'Admire your notebook' };
+  if (!id) return { href: '/careers', title: 'You finished all 20 lessons! 🎓', step: 'See where your new skills can take you' };
   const l = p.lessons?.[id] || {};
   const lesson = lessonsById[id];
   let step = 'Start reading';
@@ -115,6 +118,11 @@ export function mergeProgress(a = {}, b = {}) {
   const newer = (sa.last || '') >= (sb.last || '') ? sa : sb;
   out.streak = { last: newer.last || null, count: newer.count || 0, best: Math.max(sa.best || 0, sb.best || 0) };
   out.days = [...new Set([...(a.days || []), ...(b.days || [])])].sort().slice(-60);
+  out.cards = { ...(b.cards || {}) };
+  for (const [k, v] of Object.entries(a.cards || {})) if (!out.cards[k] || (v.at || 0) > (out.cards[k].at || 0)) out.cards[k] = v;
+  out.mistakes = { ...(b.mistakes || {}), ...(a.mistakes || {}) };
+  out.practice = { ...(b.practice || {}) };
+  for (const [k, v] of Object.entries(a.practice || {})) out.practice[k] = Math.max(out.practice[k] || 0, v);
   out.last = [a.last, b.last].filter(Boolean).sort((m, n) => (n.at || 0) - (m.at || 0))[0] || null;
   return out;
 }
@@ -227,7 +235,11 @@ export function ProgressProvider({ children }) {
       recordQuiz: (id, result) =>
         update((p) => {
           const l = lesson(p, id);
-          const entry = { ...result, at: Date.now() };
+          const { wrongIds = [], rightIds = [], ...score } = result;
+          const entry = { ...score, at: Date.now() };
+          p.mistakes = { ...(p.mistakes || {}) };
+          wrongIds.forEach((q) => (p.mistakes[q] = { lessonId: id, at: Date.now() }));
+          rightIds.forEach((q) => delete p.mistakes[q]);
           l.quizLatest = entry;
           if (!l.quizFirst) l.quizFirst = entry;
           if (!l.quizBest || entry.pct >= l.quizBest.pct) l.quizBest = entry;
@@ -257,6 +269,26 @@ export function ProgressProvider({ children }) {
           p.flags = { ...(p.flags || {}), [name]: true };
           return p;
         }),
+      reviewCard: (term, known) =>
+        update((p) => {
+          const c = (p.cards || {})[term] || { box: 0 };
+          const box = known ? Math.min(5, (c.box || 0) + 1) : 1;
+          const due = new Date();
+          due.setDate(due.getDate() + [0, 1, 2, 4, 7, 14][box]);
+          p.cards = { ...(p.cards || {}), [term]: { box, due: todayKey(due), at: Date.now() } };
+          const t = todayKey();
+          p.practice = { ...(p.practice || {}), [t]: ((p.practice || {})[t] || 0) + 1 };
+          return p;
+        }),
+      fixMistakes: (rightIds, wrongMap = {}) =>
+        update((p) => {
+          p.mistakes = { ...(p.mistakes || {}) };
+          rightIds.forEach((q) => delete p.mistakes[q]);
+          Object.entries(wrongMap).forEach(([q, lessonId]) => (p.mistakes[q] = { lessonId, at: Date.now() }));
+          const t = todayKey();
+          p.practice = { ...(p.practice || {}), [t]: ((p.practice || {})[t] || 0) + rightIds.length };
+          return p;
+        }),
       setLast: (entry) =>
         update(
           (p) => {
@@ -265,6 +297,13 @@ export function ProgressProvider({ children }) {
           },
           { activity: false }
         ),
+      loadDemo: (demo) =>
+        setProgress(() => {
+          const next = { ...emptyProgress(), ...demo, demo: true };
+          for (const b of badges) if (b.check(next, { museumCount: exhibits.length })) next.badges[b.id] = Date.now() - 86400000;
+          badges.forEach((b) => toasted.current.add(b.id));
+          return next;
+        }),
       resetAll: () => setProgress(emptyProgress()),
     };
   }, [progress, update]);

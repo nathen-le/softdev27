@@ -264,9 +264,11 @@ export default function CircuitBoard({
 
   const counts = useMemo(() => {
     const c = {};
-    Object.values(cells).forEach((x) => (c[x.type] = (c[x.type] || 0) + 1));
+    Object.entries(cells).forEach(([k, x]) => {
+      if (!lockedSet.has(k)) c[x.type] = (c[x.type] || 0) + 1;
+    });
     return c;
-  }, [cells]);
+  }, [cells, lockedSet]);
 
   function place(key, type) {
     if (lockedSet.has(key)) return setNote('That piece is bolted down 🔩 — work around it.');

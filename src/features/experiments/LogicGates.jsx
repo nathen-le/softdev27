@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Goals, useCompletion } from '../../components/ui.jsx';
 
 export const GATES = {
@@ -48,11 +48,14 @@ export default function LogicGates({ done, onComplete }) {
   const g = GATES[gate];
   const out = g.inputs === 1 ? g.fn(a) : g.fn(a, b);
 
+  useEffect(() => {
+    const key = g.inputs === 1 ? `${gate}:${a}` : `${gate}:${a}${b}`;
+    setTested((t) => (t[key] ? t : { ...t, [key]: true }));
+  }, [gate, a, b]);
+
   function set(na, nb) {
     setA(na);
     setB(nb);
-    const key = g.inputs === 1 ? `${gate}:${na}` : `${gate}:${na}${nb}`;
-    setTested((t) => ({ ...t, [key]: true }));
   }
 
   const rows = g.inputs === 1 ? [[0], [1]] : [[0, 0], [0, 1], [1, 0], [1, 1]];

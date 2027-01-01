@@ -4,6 +4,7 @@ import Navbar from './components/Navbar.jsx';
 import Footer from './components/Footer.jsx';
 import Home from './pages/Home.jsx';
 import { useAuth } from './context/AuthContext.jsx';
+import DemoBanner from './components/DemoBanner.jsx';
 
 const Chapters = lazy(() => import('./pages/Chapters.jsx'));
 const Issue = lazy(() => import('./pages/Issue.jsx'));
@@ -21,6 +22,12 @@ const Profile = lazy(() => import('./pages/Profile.jsx'));
 const Friends = lazy(() => import('./pages/Friends.jsx'));
 const About = lazy(() => import('./pages/About.jsx'));
 const NotFound = lazy(() => import('./pages/NotFound.jsx'));
+const Practice = lazy(() => import('./pages/Practice.jsx'));
+const Glossary = lazy(() => import('./pages/Glossary.jsx'));
+const Classroom = lazy(() => import('./pages/Classroom.jsx'));
+const Careers = lazy(() => import('./pages/Careers.jsx'));
+const Try = lazy(() => import('./pages/Try.jsx'));
+const Families = lazy(() => import('./pages/Families.jsx'));
 
 function ScrollToTop() {
   const { pathname, hash } = useLocation();
@@ -65,11 +72,18 @@ export default function App() {
             <Route path="/profile/:uid" element={<Profile />} />
             <Route path="/friends" element={<Friends />} />
             <Route path="/about" element={<About />} />
+            <Route path="/practice" element={<Practice />} />
+            <Route path="/glossary" element={<Glossary />} />
+            <Route path="/classroom" element={<Classroom />} />
+            <Route path="/careers" element={<Careers />} />
+            <Route path="/try" element={<Try />} />
+            <Route path="/families" element={<Families />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>
       </main>
       <Footer />
+      <DemoBanner />
     </>
   );
 }

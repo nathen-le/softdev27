@@ -5,7 +5,7 @@ import QuizResults from './QuizResults.jsx';
 import { isAnswered, isCorrect, responseText, scoreQuiz, shuffleOptions } from './quizEngine.js';
 import './quiz.css';
 
-export default function Quiz({ questions, best, latest, onFinish, nextHref = '/chapters', lessonDone = false }) {
+export default function Quiz({ questions, best, latest, onFinish, nextHref = '/chapters', lessonDone = false, onContinue }) {
   const [attempt, setAttempt] = useState(0);
   const qs = useMemo(() => questions.map(shuffleOptions), [questions, attempt]);
   const [phase, setPhase] = useState('intro');
@@ -43,7 +43,7 @@ export default function Quiz({ questions, best, latest, onFinish, nextHref = '/c
       const r = scoreQuiz(qs, responses);
       setResult(r);
       setPhase('results');
-      onFinish?.({ score: r.score, total: r.total, pct: r.pct });
+      onFinish?.({ score: r.score, total: r.total, pct: r.pct, wrongIds: r.wrongIds, rightIds: qs.filter((x) => !r.wrongIds.includes(x.id)).map((x) => x.id) });
     }
   }
 
@@ -83,6 +83,7 @@ export default function Quiz({ questions, best, latest, onFinish, nextHref = '/c
           onRetry={start}
           nextHref={nextHref}
           lessonDone={lessonDone}
+          onContinue={onContinue}
         />
       </div>
     );

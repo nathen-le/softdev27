@@ -41,6 +41,25 @@ service cloud.firestore {
       allow delete: if signedIn() && resource.data.uid == request.auth.uid;
     }
 
+    match /classes/{code} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.teacherUid == request.auth.uid
+        && request.resource.data.code == code;
+      allow update: if signedIn()
+        && resource.data.teacherUid == request.auth.uid
+        && request.resource.data.teacherUid == resource.data.teacherUid;
+      allow delete: if signedIn() && resource.data.teacherUid == request.auth.uid;
+
+      match /members/{memberUid} {
+        allow read: if signedIn();
+        allow create: if isMe(memberUid)
+          && exists(/databases/$(database)/documents/classes/$(code));
+        allow delete: if isMe(memberUid)
+          || get(/databases/$(database)/documents/classes/$(code)).data.teacherUid == request.auth.uid;
+      }
+    }
+
     match /friendRequests/{requestId} {
       allow read: if signedIn()
         && (resource.data.fromUid == request.auth.uid || resource.data.toUid == request.auth.uid);

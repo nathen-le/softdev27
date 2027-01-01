@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { correctAnswerText, resultLabel } from './quizEngine.js';
 
-export default function QuizResults({ result, questions, responses, responseText, best, isNewBest, onRetry, nextHref, lessonDone }) {
+export default function QuizResults({ result, questions, responses, responseText, best, isNewBest, onRetry, nextHref, lessonDone, onContinue }) {
   const { label, tone } = resultLabel(result.pct);
   const wrong = questions.filter((q) => result.wrongIds.includes(q.id));
   return (
@@ -38,6 +38,7 @@ export default function QuizResults({ result, questions, responses, responseText
               </li>
             ))}
           </ul>
+          {!onContinue && <p className="small">📥 These questions were saved to your <Link to="/practice">mistake bank</Link>. Get them right in the Practice Hub to clear them.</p>}
           {result.topics.length > 0 && (
             <div className="q-topics">
               <span className="mono small">RECOMMENDED TOPICS TO REVIEW:</span>
@@ -51,7 +52,7 @@ export default function QuizResults({ result, questions, responses, responseText
 
       <div className="q-actions">
         <button className="btn btn-outline" onClick={onRetry}>↺ Retry quiz</button>
-        <Link className="btn btn-ink" to={nextHref}>Continue learning →</Link>
+        {onContinue ? <button className="btn btn-ink" onClick={onContinue}>Continue →</button> : <Link className="btn btn-ink" to={nextHref}>Continue learning →</Link>}
       </div>
     </div>
   );

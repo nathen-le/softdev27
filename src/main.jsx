@@ -5,6 +5,9 @@ import { AuthProvider } from './context/AuthContext.jsx';
 import { ProgressProvider } from './context/ProgressContext.jsx';
 import { ToastProvider } from './components/Toasts.jsx';
 import './styles/global.css';
+import { applyA11y, getA11y } from './lib/a11y.js';
+
+applyA11y(getA11y());
 
 createRoot(document.getElementById('root')).render(
   <BrowserRouter>
@@ -17,3 +20,9 @@ createRoot(document.getElementById('root')).render(
     </ToastProvider>
   </BrowserRouter>
 );
+
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  });
+}

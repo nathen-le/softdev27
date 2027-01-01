@@ -73,6 +73,7 @@ function Hero({ cta }) {
             <Link to={cta.href} className="btn btn-ink btn-lg">{cta.label}</Link>
             <Link to="/experiment" className="btn btn-outline btn-lg">Open the Playground</Link>
           </div>
+          <Link to="/try" className="hero-judge mono small">Judge, teacher or parent? Try it in 60 seconds →</Link>
         </div>
       </div>
     </section>
@@ -197,6 +198,26 @@ export default function Home() {
               <p>{d}</p>
             </Link>
           ))}
+        </div>
+      </section>
+
+      <section className="container section future">
+        <div className="future-card">
+          <div>
+            <p className="kicker mono">WHERE THIS CAN TAKE YOU</p>
+            <h2 className="display-2">Today a blinking LED. Tomorrow, the next Mars rover.</h2>
+            <p className="lead">See 10 real careers that start with these lessons, a roadmap past the classroom, and projects to build at home.</p>
+            <div className="q-actions">
+              <Link to="/careers" className="btn btn-lime">Explore careers →</Link>
+              <Link to="/families" className="btn btn-outline">For families</Link>
+              <Link to="/classroom" className="btn btn-outline">For teachers</Link>
+            </div>
+          </div>
+          <div className="future-art" aria-hidden="true">
+            {['bulb', 'ic', 'cpu', 'motherboard'].map((p, i) => (
+              <span key={p} style={{ '--i': i }}><PartArt part={p} size={80} /></span>
+            ))}
+          </div>
         </div>
       </section>
 

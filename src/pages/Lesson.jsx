@@ -8,6 +8,7 @@ import Quiz from '../features/quiz/Quiz.jsx';
 import Matcher from '../components/Matcher.jsx';
 import LessonArt from '../components/LessonArt.jsx';
 import Sticker from '../components/Sticker.jsx';
+import ReadAloud from '../components/ReadAloud.jsx';
 import { useProgress } from '../context/ProgressContext.jsx';
 
 function PosterModal({ lesson, unit, onClose, nextId }) {
@@ -130,6 +131,10 @@ export default function Lesson() {
           <h1 className="lesson-headline">{lesson.headline}</h1>
         </div>
         <p className="lesson-big">{lesson.title}</p>
+        <div className="lesson-tools">
+          <ReadAloud key={lesson.id} text={`${lesson.title}. ${lesson.reading.map((r) => `${r.h}. ${r.p}`).join(' ')} Key ideas: ${lesson.keyIdeas.join('. ')}.`} label="Read this lesson aloud" />
+          <span className="mono small muted">≈ {Math.max(2, Math.round(lesson.reading.map((r) => r.p).join(' ').split(' ').length / 180) + 6)} min lesson</span>
+        </div>
       </header>
 
       <section className="container lesson-reading">
@@ -157,7 +162,7 @@ export default function Lesson() {
         <div className="section-label">
           <span className="mono">02</span>
           <h2>Vocabulary</h2>
-          <p className="muted">Match every word to its meaning. {lp.vocab && <strong className="ok-text">✓ Done (+20 XP)</strong>}</p>
+          <p className="muted">Match every word to its meaning. {lp.vocab && <><strong className="ok-text">✓ Done (+20 XP)</strong> · <Link to="/practice">Practice these words as flashcards →</Link></>}</p>
         </div>
         <Matcher key={lesson.id} pairs={lesson.vocab} done={Boolean(lp.vocab)} onComplete={() => markVocab(lesson.id)} />
       </section>

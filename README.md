@@ -29,7 +29,20 @@
 | **Problem** | Learning electronics can be intimidating and expensive, and it's hard to do without physical equipment. Kits, meters and parts cost money, and one mistake can burn them out. Most free resources are theory-heavy: reading about current is nothing like watching it flow. |
 | **Solution** | A beginner-friendly platform where students **learn, experiment and make mistakes in a virtual environment**. Every concept has a hands-on simulation, every quiz explains its answers, and progress is rewarded with collectible stickers, posters and levels so students want to come back. |
 
-**By the numbers:** 6 course issues + 1 free-play issue · 20 lessons · 20 interactive experiments · 100 quiz questions · 4 open labs · 16 museum exhibits · 12 rotating daily case files · 22 collectible stickers.
+**By the numbers:** 6 course issues + 1 free-play issue · 20 lessons · 20 interactive experiments · 100 quiz questions · 86 glossary terms and flashcards · 4 open labs · 16 museum exhibits · 12 rotating daily case files · 24 collectible stickers · 10 career paths · 7 printable certificates.
+
+### How CircuitCraft answers the TSA prompt
+> *"Develop a software application that improves how people **learn, teach, practice, or develop new skills**… engaging, effective, and user-centered."*
+
+| Prompt word | What CircuitCraft does |
+|---|---|
+| **Learn** | 20 lessons, each following Read → Vocabulary → Experiment → Brain.exe quiz. Every quiz answer is explained, and a Continue button always knows the next step. |
+| **Teach** | **Classroom mode:** teachers create a class code, assign a lesson, and see every student's progress, streaks, quiz averages, the topics the class is struggling with, and its most-missed questions. It exports to CSV or prints. |
+| **Practice** | **Practice Hub:** spaced-repetition flashcards built from all 86 vocabulary terms, a **mistake bank** that re-asks questions you missed, quick reviews and a daily goal. |
+| **Develop new skills** | A real circuit simulator, a PC-building bench, four labs, a **skill-mastery radar**, printable **certificates**, and a **careers roadmap** that reaches past the classroom. |
+| **Engaging** | Magazine-style issues, 24 stickers, streaks, daily case files, a synthesizer and a build-your-own-PC bench. |
+| **Effective** | Active learning, instant explanatory feedback, spaced repetition, and visible first-try → best improvement. |
+| **User-centered** | A one-question welcome, resume-where-you-left-off, a mobile-first design, reading settings, read-aloud, offline install, and kid-safe community features. |
 
 ---
 
@@ -53,6 +66,66 @@ A returning visitor sees a **Welcome back** panel at the top of the home page:
 - **Quiz improvement:** your first-try score next to your best score for each quiz, such as 40% → 100% (+60), so students can *see* themselves getting better.
 
 The hero's main button changes from "Start Issue 01" to "Continue learning". The navbar shows your level, XP and streak from any page. The same progress report, plus a full quiz log (first try, latest, best), is at the top of the **Notebook**.
+
+### For judges, guests and parents: "Try it in 60 seconds" (`/try`)
+Built for judges who only have a minute with the site, and for taking it home afterwards.
+- **Four one-tap launchers** straight into the best moments, each labelled with a time: Don't fry the LED (20 sec), Build a real circuit (40 sec), Build a PC (40 sec), Play the synth (15 sec).
+- **Load a demo student:** one tap fills the site with a realistic student's two weeks of progress (6-day streak, 6 lessons done, stickers, quiz improvement, mistakes to practice, a saved PC build), so judges can see the returning-user dashboard, notebook, radar chart and certificates instantly. It's stored on that device only, a banner appears at the bottom of every page, and one tap resets it.
+- **Take it home:** a **QR code** and **take-home card** ("For your future engineer"). **Print** gives four cut-out cards per page to hand to judges. Share and Copy link buttons are included too. The QR code always points to the address the site is running on, so after deploying to Netlify it points to your live site.
+- A small link on the home page hero ("Judge, teacher or parent? Try it in 60 seconds →") leads here.
+
+### Careers: where this can take you (`/careers`)
+The bridge from "what I learned in class" to "what I could do with my life":
+- **10 real careers** that start with these lessons: electrical engineer, computer hardware engineer, robotics engineer, embedded systems developer, chip designer, electronics technician, renewable energy technician, computer support specialist, electrician, and audio/music tech engineer. Each shows a day on the job, the path to get there, and which issues to practice.
+- **"You'd enjoy…"**: the top 3 careers that match the student's strongest skills, updating as they learn.
+- **A learning roadmap past CircuitCraft:** breadboard kit → Arduino → Raspberry Pi → soldering and PCB design → teams and competitions (TSA, FIRST, VEX, Science Olympiad) → advanced classes → college, apprenticeships and careers.
+- **Six build-at-home projects** with difficulty, time and cost (lemon battery, paper circuit card, Arduino night-light, Raspberry Pi console and more), each linked to the lessons it uses. Safety notes included.
+- **Free places to keep learning** (Khan Academy, MIT OpenCourseWare 6.002, Arduino Project Hub, Raspberry Pi Foundation, Tinkercad Circuits, KiCad).
+
+### For families (`/families`)
+A parent-friendly page covering:
+- a weekend starter plan and questions to ask your child
+- an FAQ on cost, safety, age, time per lesson, equipment and offline use
+- the printable take-home card
+
+### Practice Hub (`/practice`)
+- **Flashcards with spaced repetition:**
+  - Cards come from the vocabulary of lessons you've opened (or any issue you choose).
+  - "Got it" moves a card up a level and brings it back after 1, 2, 4, 7, then 14 days. "Still learning" brings it back tomorrow.
+  - A chart shows how many cards sit at each memory level, from New to Mastered.
+- **Fix my mistakes:** every quiz question you miss goes into a mistake bank. Answer it correctly here to clear it.
+- **Quick review:** 5 random questions from lessons you've started.
+- **Daily goal ring:** 10 reviews a day, which also counts toward your streak.
+
+### Classroom mode for teachers (`/classroom`)
+- **Teachers** create a class and get a 6-letter code. **Students** join with the code (login required).
+- The **teacher dashboard** shows:
+  - students, active today, average lessons done, and longest streak
+  - **Assign a lesson:** students see a 📌 banner on their home page, and the teacher sees how many have finished
+  - **Needs attention:** lessons with the lowest class quiz averages
+  - **Most-missed questions** across the class
+  - class progress per issue
+  - a sortable roster with progress, XP, streak, last active, quiz average and open mistakes
+  - **Export CSV** and **Print report**
+- **Preview with a sample class** works without logging in or setting up Firebase, so judges can explore the full dashboard with 10 fictional students.
+
+### Reading settings and read-aloud (the **Aa** button)
+- Text size (100 / 115 / 130%).
+- **High contrast.**
+- **Easy-read font** (Atkinson Hyperlegible, designed for low-vision readers).
+- **Reduce motion.**
+- Settings are remembered on the device.
+- Every lesson has a **🔊 Read this lesson aloud** button (uses the browser's built-in speech), and the glossary can pronounce every term.
+
+### Glossary (`/glossary`)
+All 86 terms from every lesson, searchable and filterable by letter. Each term links to its lesson and can be pronounced aloud.
+
+### Skill radar and certificates (in the Notebook)
+- A **skill-mastery radar chart** across the six topic areas, based on completion and quiz scores.
+- **Downloadable certificates** (PNG) with the student's chosen name: one per completed issue plus a whole-course "CircuitCraft Certified Engineer" certificate.
+
+### Works offline (installable app)
+CircuitCraft is a **Progressive Web App**. On a phone or Chromebook, choose "Install" or "Add to Home Screen" and it opens like an app. Pages you've visited keep working without internet, which matters for students without reliable Wi-Fi at home.
 
 ### Home: "Take tech apart"
 Based on the "One Stop Digital Library" inspiration from our design doc. The squares floating around the headline are real computer and circuit parts (CPU, RAM, LED, motherboard, battery, resistor, GPU, transistor, fan, capacitor). They tilt, bob and follow your mouse, and clicking one opens it in the Component Museum. Below the hero are the problem statement, the four-step learning loop, a newsstand of issues, the **daily engineering question** (a stack of index cards you tap to flip), and the labs.
@@ -216,12 +289,14 @@ Because colors carry meaning, students pick up a visual language without being t
 - **Same loop every lesson** (Read → Vocab → Experiment → Quiz), so students always know what's next.
 - **Feedback, not judgement.** Every quiz answer explains *why*. Experiments explain what changed as you move each control ("You raised the resistance, so current went down from 12 mA to 8 mA").
 - **Safe failure.** You can short batteries, pop LEDs, plug RAM into the wrong slot and put the cooler on before the CPU, and get a clear explanation of what went wrong.
-- **Reasons to come back.** Daily case files, a daily question, day streaks, XP levels, 22 stickers and a friend leaderboard.
+- **Reasons to come back.** Daily case files, a daily question, day streaks, a daily practice goal, XP levels, 24 stickers, certificates and a friend leaderboard.
 
 ### Accessibility and safety
 - Keyboard accessible: there's a skip link, visible focus rings, drag-and-drop with a tap/click fallback, and keyboard-operable switches and knobs.
 - ARIA labels on interactive SVGs, and live regions for feedback messages.
-- Respects **reduced motion**: animations switch off when the operating system asks.
+- Respects **reduced motion**: animations switch off when the operating system asks, or when the student turns it on under **Aa**.
+- **Reading settings:** larger text, high contrast and an easy-read font (Atkinson Hyperlegible), plus **read-aloud** lessons and spoken glossary terms.
+- **Works offline and installs like an app**, for students without reliable internet at home.
 - Responsive from phones to large monitors.
 - **Safety for young users:**
   - No free-text chat. Friends can only send preset "sparks".
@@ -233,27 +308,30 @@ Because colors carry meaning, students pick up a visual language without being t
 
 ## 4. Demo script (for judges and presentations)
 
-About **6–7 minutes**. Use the live Netlify link in a normal browser window, and have a phone ready for step 8.
+About **6–7 minutes**. Use the live Netlify link.
 
-**Before you start:**
+**Before you present:**
+- Open `/try` on the live site and click **Print take-home card**. It prints 4 cut-out cards per page, each with a QR code to your live site. Bring one per judge.
 - Open the site in a private/incognito window so it shows the first-visit experience.
-- Have a second, logged-in account open in another browser for the friends demo.
+- Optional: have a second, logged-in account open in another browser for the friends demo.
 
 | # | Time | Do this | Say this |
 |---|---|---|---|
-| 1 | 0:00 | Open the home page. | "Learning electronics usually needs expensive kits or lab access, and most free resources are all theory. CircuitCraft is a free, hands-on electronics lab for 12–18 year olds, right in the browser." |
+| 1 | 0:00 | Open the home page. | "Learning electronics usually needs expensive kits or lab access, and most free resources are all theory. CircuitCraft is a free, hands-on electronics lab for 12–18 year olds, right in the browser. It covers all four parts of the prompt: learn, teach, practice and develop new skills." |
 | 2 | 0:30 | Point at the welcome card. Click **I'm brand new**. | "New users aren't buried in menus. Volt asks one question and recommends a starting point." |
-| 3 | 1:00 | In Lesson 1.1, scroll past the reading. Do the vocabulary match. In the experiment, pick **Copper** and flip the power on and off, then try **Rubber**. | "Every lesson is Read → Vocabulary → Experiment → Quiz. You don't just read that copper conducts; you watch the electrons drift." |
-| 4 | 2:00 | Boot **Brain.exe**. Answer one question wrong on purpose and show the explanation. Finish, then show the results screen. | "The quiz explains every answer, recommends topics to review, and stores your first, latest and best scores." |
-| 5 | 2:45 | Click the logo to go home. | "When you come back, it remembers exactly where you were. Here's the Continue button, your streak, your progress bars and your quiz improvement." |
-| 6 | 3:15 | Open **Experiment**. Drag a battery, a bulb and wires into a loop. Select the battery and slide its voltage. Drag the bulb somewhere else. Add a second bulb in series, then in parallel. | "This is a real circuit simulator. It solves the same equations engineering software uses, so series bulbs dim and parallel ones don't. You can short a battery here and nothing catches fire." |
-| 7 | 4:15 | Switch to **Computer parts** and try to install the cooler first to show the error. Then build it and press power. | "It checks the real build order and explains every mistake." |
-| 8 | 4:45 | Show the same site on a phone. | "It's fully responsive, with a touch-friendly toolbox and drag-and-drop." |
-| 9 | 5:15 | Quickly show **Chapters** (magazine covers and progress road), **Case Files**, the **Museum** and the **Notebook** stickers. | "Daily case files and streaks bring students back. Stickers, posters and levels reward progress." |
-| 10 | 6:00 | Open **Community**. Show the friend code, the leaderboard and sending a spark. | "Students can add friends and race each other. We kept it safe for young users: no open chat, only preset encouragement." |
-| 11 | 6:30 | Close on the About page palette or the README. | "It's built with React and Vite, uses Firebase for accounts and saves, and is deployed on Netlify." (See the next section.) |
+| 3 | 1:00 | In Lesson 1.1, click **🔊 Read this lesson aloud** for a second. Do the vocabulary match. In the experiment, pick **Copper** and flip the power on and off. | "Every lesson is Read → Vocabulary → Experiment → Quiz. Lessons can be read aloud, and the Aa button adds larger text, high contrast and a dyslexia-friendly font." |
+| 4 | 2:00 | Boot **Brain.exe**. Answer one question wrong on purpose, show the explanation, then finish. | "Every answer is explained. Missed questions go into a mistake bank for the Practice Hub." |
+| 5 | 2:30 | Open **Experiment**. Drag a battery, a bulb and wires into a loop. Select the battery and change its voltage. Drag the bulb somewhere else. | "This is a real circuit simulator. It solves the same equations engineering software uses. You can short a battery here and nothing catches fire." |
+| 6 | 3:15 | Go to **/try** and click **Load demo student**. On the home page, show Continue, the streak and the improvement bars. Open **Notebook** and show the radar chart and certificates. | "This is a student after two weeks. It remembers exactly where they left off, shows their streak, and shows their quiz scores climbing from first try to best." |
+| 7 | 4:00 | Open **Practice**. Flip two flashcards. | "Spaced repetition brings each word back right before you'd forget it. That covers *practice*." |
+| 8 | 4:30 | Open **/classroom** and click **Preview with a sample class**. Change the assigned lesson. Point at Needs attention and Most-missed questions. | "For teachers, a class code gives them this dashboard: who's active, which topics the class finds hardest, and the exact questions to reteach. That covers *teach*." |
+| 9 | 5:15 | Open **Careers**. Point at "You'd enjoy…" and the roadmap. | "We didn't want learning to stop at the classroom. This shows where these skills lead: real careers, the next steps like Arduino and robotics teams, and projects to build at home." |
+| 10 | 5:45 | Show the site on a phone, then hand out the take-home cards. | "It's fully responsive, installs like an app and works offline. Please take a card and scan it at home. It's free, needs no account, and is made for young engineers like yours." |
+| 11 | 6:15 | Let the judges tap a card on **/try**. | "If you only have a minute, every card here drops you straight into a hands-on moment." |
 
-**Backup plan if the Wi-Fi fails:** run it locally with `npm run dev` (section 6). Everything except login and friends works offline in guest mode.
+**Backup plan if the Wi-Fi fails:** the site works offline once it has been opened (it's an installable app), or run it locally with `npm run dev` (section 6). Everything except login, friends and classes works without internet.
+
+**After the demo:** tap **Reset** on the demo banner at the bottom of the screen so the next visitor starts fresh.
 
 ---
 
@@ -269,13 +347,16 @@ About **6–7 minutes**. Use the live Netlify link in a normal browser window, a
 | **Netlify** | Hosting. Every push to GitHub rebuilds and redeploys the site automatically |
 | **GitHub** | Version control and the link to Netlify |
 | **SVG** | All illustrations, the magazine covers, the circuit mat and characters, hand-coded (no image files) |
-| **HTML Canvas** | The Sound Lab oscilloscope and the downloadable build-card PNG |
+| **HTML Canvas** | The Sound Lab oscilloscope, the downloadable build-card PNG and the certificates |
+| **Web Speech API** | Read-aloud lessons and glossary pronunciation |
+| **Service Worker + Web App Manifest** | Installable app (PWA) that works offline |
+| **qrcode** (npm package) | The QR code on the take-home card |
 | **Web Audio API** | The Sound Lab synthesizer |
 | **Plain CSS** | The custom design system (colors, type, layout, animation, mobile layouts). No CSS framework |
-| **Google Fonts** | Bricolage Grotesque (display and body) and JetBrains Mono (technical labels) |
+| **Google Fonts** | Bricolage Grotesque (display and body), JetBrains Mono (technical labels) and Atkinson Hyperlegible (easy-read mode) |
 | **Figma / Canva** (design team) | Original mockups, color palette and layout inspiration |
 
-The code is plain JavaScript, not TypeScript. We didn't use a UI kit, a game engine or a circuit library: the circuit simulator, quiz engine, progress system and all graphics were written for this project.
+The code is plain JavaScript, not TypeScript. We didn't use a UI kit, a game engine or a circuit library: the circuit simulator, quiz engine, spaced-repetition system, progress system, teacher analytics and all graphics were written for this project.
 
 ---
 
@@ -361,6 +442,10 @@ These rules mean:
 - Usernames are unique.
 - Friend requests can only be read by the two people involved.
 - Only your friends can send you sparks.
+- Only a class's teacher can change or delete it.
+- Students can only add or remove themselves from a class.
+
+> If you set Firebase up before Classroom mode existed, paste the new `firestore.rules` again and click **Publish**.
 
 No extra database indexes are needed.
 
@@ -384,6 +469,10 @@ To test friends, sign up a second account in a private/incognito window and sear
 | `users/{uid}/sparks` | auto id | `fromUid`, `from{name, avatar, color}`, `type`, `createdAt` |
 | `usernames` | `{lowercase name}` | `uid` (reserves the name) |
 | `friendRequests` | `{fromUid}_{toUid}` | `fromUid`, `toUid`, `from{…}`, `to{…}`, `createdAt` |
+| `classes` | `{6-letter code}` | `code`, `name`, `teacherUid`, `teacherName`, `assigned` (lesson id), `createdAt` |
+| `classes/{code}/members` | `{studentUid}` | `uid`, `username`, `joinedAt` |
+
+A student's profile also stores `classCode` (the class they've joined). Their `progress` includes flashcard levels (`cards`), the mistake bank (`mistakes`) and daily practice counts (`practice`).
 
 ---
 
@@ -414,17 +503,19 @@ From now on, every `git push` redeploys the site automatically. `netlify.toml` a
 
 ```
 ├── index.html
+├── public/              favicon, app icons, manifest.webmanifest, sw.js (offline support)
 ├── netlify.toml           Netlify build + SPA redirect
 ├── firestore.rules        Paste into Firebase → Firestore → Rules
 ├── .env.example           Copy to .env and add your Firebase config
 └── src/
     ├── main.jsx / App.jsx Routing and providers
     ├── styles/global.css  Design system (colors, type, every component)
-    ├── lib/               firebase.js, social.js (friends/sparks), storage.js
+    ├── lib/               firebase.js, social.js (friends/sparks), classroom.js (teacher mode), certificate.js, a11y.js, storage.js
     ├── context/           AuthContext (login/profile), ProgressContext (XP, badges, cloud sync)
-    ├── data/              curriculum, quizzes, badges, museum, mysteries, characters
+    ├── data/              curriculum, quizzes, badges, museum, mysteries, characters, careers, demoStudent
     ├── components/        Navbar, MagazineCover, ProgressRoad, PartArt, Character, Sticker, Matcher…
-    ├── pages/             Home, Chapters, Issue, Lesson, Experiment, Labs, Museum, CaseFiles, Notebook, Login, Profile, Friends, About
+    ├── pages/             Home, Chapters, Issue, Lesson, Experiment, Practice, Classroom, Careers, Try, Families, Glossary,
+    │                      Labs, Museum, CaseFiles, Notebook, Login, Profile, Friends, About
     └── features/
         ├── quiz/          Brain.exe (the structure required by the spec)
         ├── experiments/   One file per lesson experiment
@@ -455,6 +546,10 @@ From now on, every `git push` redeploys the site automatically. `netlify.toml` a
 | Problem | Fix |
 |---|---|
 | Want to see the first-visit welcome again | Open the site in a private/incognito window, or clear the site's data in your browser. |
+| "Demo student" banner won't go away | Tap **Reset** on the banner (or on the /try page). |
+| Creating a class says permission denied | Re-publish the latest `firestore.rules` (section 7, Step 6). |
+| QR code points to `localhost` | That's expected when running locally. On the deployed Netlify site it points to the live address. |
+| The site shows an old version after deploying | It's cached for offline use. Refresh once or twice and the newest version loads. |
 | Login page says "Firebase isn't connected yet" | The `.env` file is missing or misnamed, or the dev server wasn't restarted. On Netlify, the environment variables are missing: add them and redeploy. |
 | "This website's domain isn't authorized" | Add the domain under Firebase → Authentication → Settings → Authorized domains. |
 | "This sign-in method isn't enabled" | Enable Google and Email/Password (section 7, Step 4). |

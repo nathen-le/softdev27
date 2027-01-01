@@ -28,15 +28,21 @@ export default function Footer() {
             <Link to="/labs">Labs</Link>
             <Link to="/museum">Component Museum</Link>
             <Link to="/case-files">Case Files</Link>
+            <Link to="/practice">Practice Hub</Link>
+            <Link to="/glossary">Glossary</Link>
           </div>
           <div>
             <h4>You</h4>
             <Link to="/notebook">Notebook</Link>
             <Link to="/friends">Community</Link>
+            <Link to="/careers">Careers</Link>
             <Link to="/login">Log in</Link>
           </div>
           <div>
-            <h4>Us</h4>
+            <h4>Share</h4>
+            <Link to="/try">Try it in 60 seconds</Link>
+            <Link to="/families">For families</Link>
+            <Link to="/classroom">For teachers</Link>
             <Link to="/about">About CircuitCraft</Link>
           </div>
         </div>

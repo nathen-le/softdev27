@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Goals, Readout, Slider, useCompletion } from '../../components/ui.jsx';
 
-const RB = 10000;
+const RB = 4700;
 const BETA = 100;
 const ISAT = 0.09;
 
@@ -44,7 +44,7 @@ export default function Transistor({ done, onComplete }) {
           <text x="262" y="150" className="svg-mono">B</text>
           <path d="M60 160H310" stroke={vin > 0.7 ? '#F500A5' : '#111'} strokeWidth="5" />
           <rect x="150" y="146" width="70" height="28" rx="6" fill="#F3D9A4" stroke="#111" strokeWidth="3" />
-          <text x="185" y="198" textAnchor="middle" className="svg-mono">10 kΩ</text>
+          <text x="185" y="198" textAnchor="middle" className="svg-mono">4.7 kΩ</text>
           <circle cx="50" cy="160" r="22" fill={vin > 0.7 ? '#F500A5' : '#fff'} stroke="#111" strokeWidth="3" />
           <text x="50" y="200" textAnchor="middle" className="svg-mono">{vin.toFixed(1)}V</text>
           <path d="M340 280V300H40" stroke="#111" strokeWidth="4" strokeDasharray="6 6" fill="none" />
