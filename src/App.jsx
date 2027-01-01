@@ -1,0 +1,72 @@
+import { lazy, Suspense, useEffect } from 'react';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import Navbar from './components/Navbar.jsx';
+import Footer from './components/Footer.jsx';
+import Home from './pages/Home.jsx';
+import { useAuth } from './context/AuthContext.jsx';
+
+const Chapters = lazy(() => import('./pages/Chapters.jsx'));
+const Issue = lazy(() => import('./pages/Issue.jsx'));
+const Lesson = lazy(() => import('./pages/Lesson.jsx'));
+const Labs = lazy(() => import('./pages/Labs.jsx'));
+const CircuitPlayground = lazy(() => import('./features/labs/CircuitPlayground.jsx'));
+const LogicLab = lazy(() => import('./features/labs/LogicLab.jsx'));
+const SoundLab = lazy(() => import('./features/labs/SoundLab.jsx'));
+const BuildLab = lazy(() => import('./features/labs/BuildLab.jsx'));
+const Museum = lazy(() => import('./pages/Museum.jsx'));
+const CaseFiles = lazy(() => import('./pages/CaseFiles.jsx'));
+const Notebook = lazy(() => import('./pages/Notebook.jsx'));
+const Login = lazy(() => import('./pages/Login.jsx'));
+const Profile = lazy(() => import('./pages/Profile.jsx'));
+const Friends = lazy(() => import('./pages/Friends.jsx'));
+const About = lazy(() => import('./pages/About.jsx'));
+const NotFound = lazy(() => import('./pages/NotFound.jsx'));
+
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => window.scrollTo(0, 0), [pathname]);
+  return null;
+}
+
+function OnboardingGate() {
+  const { needsOnboarding } = useAuth();
+  const { pathname } = useLocation();
+  if (needsOnboarding && pathname !== '/login') return <Navigate to="/login" replace />;
+  return null;
+}
+
+export default function App() {
+  return (
+    <>
+      <a className="skip-link" href="#main">Skip to content</a>
+      <ScrollToTop />
+      <OnboardingGate />
+      <Navbar />
+      <main id="main">
+        <Suspense fallback={<div className="page-loading"><span className="spinner" /> Loading…</div>}>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/chapters" element={<Chapters />} />
+            <Route path="/chapters/:unitId" element={<Issue />} />
+            <Route path="/lesson/:lessonId" element={<Lesson />} />
+            <Route path="/labs" element={<Labs />} />
+            <Route path="/labs/circuit" element={<CircuitPlayground />} />
+            <Route path="/labs/logic" element={<LogicLab />} />
+            <Route path="/labs/sound" element={<SoundLab />} />
+            <Route path="/labs/build" element={<BuildLab />} />
+            <Route path="/museum" element={<Museum />} />
+            <Route path="/case-files" element={<CaseFiles />} />
+            <Route path="/notebook" element={<Notebook />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/profile" element={<Profile />} />
+            <Route path="/profile/:uid" element={<Profile />} />
+            <Route path="/friends" element={<Friends />} />
+            <Route path="/about" element={<About />} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </Suspense>
+      </main>
+      <Footer />
+    </>
+  );
+}

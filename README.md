@@ -1,1 +1,373 @@
-# softdev27
+# CircuitCraft — Take tech apart
+
+**CircuitCraft is a free, interactive website that teaches middle and high school students (ages 12–18) how electricity, circuits, digital logic and computer hardware work.** Students learn by building, breaking and fixing things in a virtual lab: no kit, no cost, and no fear of frying anything.
+
+> Built for the Software Development prompt: *"Develop a software application that improves how people learn, teach, practice, or develop new skills."*
+
+---
+
+## Table of contents
+
+1. [The problem and our solution](#1-the-problem-and-our-solution)
+2. [What's on the site](#2-whats-on-the-site)
+3. [Design: how and why it looks like this](#3-design-how-and-why-it-looks-like-this)
+4. [Run it on your computer](#4-run-it-on-your-computer)
+5. [Firebase setup (accounts, friends, cloud saves)](#5-firebase-setup-accounts-friends-cloud-saves)
+6. [Deploy to Netlify from GitHub](#6-deploy-to-netlify-from-github)
+7. [How it's built](#7-how-its-built)
+8. [Troubleshooting](#8-troubleshooting)
+
+---
+
+## 1. The problem and our solution
+
+| | |
+|---|---|
+| **Audience** | Middle and high school students (ages 12–18), especially beginners who are curious about electronics, engineering, robotics and computer science. |
+| **Problem** | Learning electronics can be intimidating and expensive, and it's hard to do without physical equipment. Kits, meters and parts cost money, and one mistake can burn them out. Most free resources are theory-heavy: reading about current is nothing like watching it flow. |
+| **Solution** | A beginner-friendly platform where students **learn, experiment and make mistakes in a virtual environment**. Every concept has a hands-on simulation, every quiz explains its answers, and progress is rewarded with collectible stickers, posters and levels so students want to come back. |
+
+**By the numbers:** 6 course issues + 1 free-play issue · 20 lessons · 20 interactive experiments · 100 quiz questions · 4 open labs · 16 museum exhibits · 12 rotating daily case files · 22 collectible stickers.
+
+---
+
+## 2. What's on the site
+
+### Home: "Take tech apart"
+Based on the "One Stop Digital Library" inspiration from our design doc. The squares floating around the headline are real computer and circuit parts (CPU, RAM, LED, motherboard, battery, resistor, GPU, transistor, fan, capacitor). They tilt, bob and follow your mouse, and clicking one opens it in the Component Museum. Below the hero are the problem statement, the four-step learning loop, a newsstand of issues, the **daily engineering question** (a stack of index cards you tap to flip), and the labs.
+
+### Chapters: a magazine rack
+Each unit is an **issue of a magazine** with its own cover, masthead, cover lines, barcode and "FREE" price tag, following the *New Inquiry* cover inspiration. Covers alternate between two layouts so the rack feels like a real newsstand. When you finish every lesson in an issue, it gets stamped **READ**. Below the rack is the **progress tracker**: a winding board-game road with a stop for every lesson, colored by status, with a pulsing ring on the lesson that's up next.
+
+| Issue | Lessons |
+|---|---|
+| 01 · Electricity Fundamentals | What is electricity? · Voltage, current & resistance · Ohm's law |
+| 02 · Circuit Components | Batteries & power sources · Resistors & LEDs · Switches & wires |
+| 03 · Circuit Design | Open & closed circuits · Series · Parallel · Troubleshooting |
+| 04 · Digital Electronics | Binary numbers · Logic gates · Transistors |
+| 05 · Computer Hardware | Motherboard anatomy · CPU & RAM · Storage, GPU & PSU · Compatibility |
+| 06 · Engineering Challenges | Build a computer · Repair a computer · Final engineering mission |
+| 07 · Free Play Labs | Circuit Playground · Logic Lab · Sound Lab · Motherboard Playground |
+
+Clicking an issue opens its **table of contents** page, styled like a magazine contents page with page numbers, status and best quiz score.
+
+### Lessons: Read → Vocabulary → Experiment → Brain.exe
+The lesson layout follows the "Lesson 1" mockup: a big lesson number, the bow-tie shaped art panel, a huge headline, then the content. A sticky bar tracks the four steps:
+
+1. **Read.** Short, magazine-style articles with a drop cap and "key idea" sticky notes. No wall of text and no prior knowledge needed.
+2. **Vocabulary.** Drag-and-drop matching, which also works by tapping so it's usable on phones, tablets and keyboards.
+3. **Experiment.** One hands-on simulation per lesson (table below), each with a goal checklist.
+4. **Brain.exe quiz.** Built to the spec in the design doc (details below).
+
+A lesson is **complete** when the experiment is done and the quiz score is 60% or higher. Finishing a lesson unlocks a **collectible poster**, which is pinned to your notebook.
+
+| Lesson | Experiment |
+|---|---|
+| 1.1 | Electron flow: pick copper, aluminum, rubber or plastic, flip the power on and off, and watch electrons drift (or not) |
+| 1.2 | Voltage (1–12 V) and resistance (100–1,000 Ω) sliders, live current in A and mA, animated flow, a live I–V graph, explanations that update as you move the sliders, and a reset button |
+| 1.3 | Ohm's law calculator with three modes and step-by-step working, plus randomly generated "make exactly X mA" target challenges |
+| 2.1 | Match 1.5/3/5/9/12 V sources to devices, with polarity flipping, low-voltage feedback and overvoltage warnings |
+| 2.2 | "Don't fry the LED": resistance slider, polarity toggle, four LED colors with real forward voltages, and the LED pops if you push too much current |
+| 2.3 | Click terminals to run wires. Shorts and invalid connections are blocked, and loose terminals blink |
+| 3.1 | Fix two broken circuits on the cutting mat (uses the real circuit solver) |
+| 3.2 / 3.3 | Series vs. parallel with 1–4 bulbs. Unscrew bulbs and watch brightness, voltage and current change |
+| 3.4 | Fault finder: diagnose four broken circuits from their symptoms and meter readings |
+| 4.1 | Bit Flipper: decimal-to-binary and binary-to-decimal rounds |
+| 4.2 | AND, OR and NOT (plus bonus NAND and XOR) with toggle inputs and self-filling truth tables |
+| 4.3 | NPN transistor: a base-signal slider drives a motor and shows the 0.7 V threshold and current gain |
+| 5.1 | Clickable motherboard with 14 labelled parts, plus a "Find it!" image-identification mode |
+| 5.2 | Drag-and-drop matching of components to their jobs |
+| 5.3 | Identify hardware from its illustration |
+| 5.4 | Pick a CPU, board, RAM, GPU, PSU and case. A live checker catches socket, RAM, size and wattage problems |
+| 6.1 | Assemble a PC in a valid order (the cooler needs paste, the paste needs a CPU, and so on), then watch it power on, run POST and boot |
+| 6.2 | Repair shop: run diagnostics on three customer PCs and apply the right fix |
+| 6.3 | Final mission: binary code → Ohm's law → logic gate → hardware compatibility |
+
+### Brain.exe quiz system
+- Supports **multiple choice, multiple select, true/false and numerical** questions (the four types the doc says to build first).
+- About five questions per quiz. You press **Lock it in**, then see an **explanation**, not just "right" or "wrong". Hints are available.
+- The results screen shows score and percentage, the questions you missed with explanations, **recommended topics to review**, Retry and Continue buttons, and achievement notifications.
+- The scoring labels match the doc: 100% Perfect understanding · 80–99% Lesson mastered · 60–79% More practice recommended · below 60% Review the lesson and retry.
+- Scores are calculated from your actual responses. The **latest and best attempts are stored separately**.
+- Files follow the required structure: `src/features/quiz/Quiz.jsx, QuestionRenderer.jsx, MultipleChoice.jsx, MultipleSelect.jsx, NumericalQuestion.jsx, TrueFalse.jsx, QuizFeedback.jsx, QuizResults.jsx, quizEngine.js, quiz.css`.
+
+### Labs (Issue 07: free play)
+- **Circuit Playground (the "Experiment page").** A red toolbox of parts next to a green self-healing cutting mat, as in the mockup. Drag or click batteries, bulbs, resistors, LEDs, motors, switches and wire pieces onto the mat. Each board is solved with **real circuit math** (Modified Nodal Analysis), so series bulbs really dim, parallel bulbs stay bright, LEDs only work one way, and shorts set off an alarm. There are seven missions, and your board is saved automatically.
+- **Logic Lab.** Choose two gates to fix a burglar alarm, a vending machine, a hallway light and a warning lamp. All 8 rows of the truth table must match.
+- **Sound Lab.** A retro synthesizer with waveform buttons, drag knobs (cutoff, resonance, attack, release, volume), a playable keyboard (mouse, touch or computer keys) and a live oscilloscope that shows the voltage that becomes sound.
+- **Motherboard Playground.** Build and boot a PC, then unlock **customization** (case color, RGB lighting, desktop theme) and generate a **shareable build card** (a downloadable PNG poster with your stats).
+
+### The Component Museum
+There are 16 exhibits, from the 1745 Leyden jar to the GPU, displayed on pedestals with brass plaques. Each one explains what the part does, who invented it and when, and where it turns up in everyday life.
+
+### Case Files (daily engineering mysteries)
+A new broken machine appears every day at midnight. The case is laid out as a manila folder with a CLASSIFIED stamp, pinned evidence cards and suspects to clear. Solving it stamps **CASE CLOSED** and links to the related lesson. Cases from the past week stay open in the archive.
+
+### Personal engineering notebook
+A scrapbook on grid paper with:
+- a **bookshelf** sorted into Reading, Read and Up Next (following the bookshelf inspiration)
+- a **sticker page**
+- your **lesson posters**, taped to the page
+- a quiz log with latest and best scores
+- your saved builds
+- museum discoveries and solved case files
+
+### Community (login, friends, badges)
+- Log in with **Google or email/password**. You then pick a unique username, one of eight original cartoon characters as your avatar, a color and a bio.
+- **Add friends** by username search or by **friend code** (for example `CC-7KQ2MX`). Requests can be accepted or declined.
+- A **friend leaderboard** ranked by XP, with level, lessons completed and sticker count.
+- **Sparks:** friends can send each other preset encouragement such as "⚡ Nice build!" or "🔋 Keep going!".
+- **Public profiles** show your level, XP, streak and full sticker collection (locked stickers appear as dashed outlines).
+- **Guest mode:** without an account everything still works, and progress is saved in the browser. When you sign up, your guest progress is merged into your account.
+
+### About us
+This page follows the "Core Team" inspiration with tilted photo cards, but as the doc asked, it uses **no real names**. The team is eight original cartoon characters: Volt, Ohmie, Lumi, Chip, Bitsy, Whirl, Cappy and Rammy. Each is a component with a face, a job title and a quote.
+
+---
+
+## 3. Design: how and why it looks like this
+
+### The big idea: a workbench that's also a magazine
+Electronics can feel cold and technical, so we went for something warm, physical and collectible. The site feels like a **creative workbench**: a cream paper background, a green cutting mat, a red toolbox, sticky notes, tape, stickers and a manila folder. The course itself is a **magazine subscription** that you collect issue by issue. Students at this age already collect things (stickers, cards, game skins), so the learning rewards are physical-feeling objects rather than abstract points.
+
+### Color: every color has a job
+The palette comes from the design doc:
+
+| Color | Hex | What it means on the site |
+|---|---|---|
+| Signal Red | `#E74132` | Warnings, overvoltage, shorts, the toolbox |
+| Circuit Blue | `#344AC4` | Current readouts and calm information |
+| LED Pink | `#F500A5` | Highlights, the "up next" lesson, kickers |
+| Electron Lime | `#C6FF3D` | Success, **live wires**, electrons, completed steps |
+| Workbench Cream | `#F0EDE4` | The background: easy on the eyes for long sessions |
+| Ink | `#111111` | Type, outlines and hard shadows |
+
+> The design doc labels the lime swatch with the pink hex (`#F500A5`) by mistake. We sampled the actual swatch and used `#C6FF3D`.
+
+Because colors carry meaning, students pick up a visual language without being taught it: **lime means it's working, red means danger, pink means look here.** Electrons are drawn in lime in every simulation, so "lime = electricity flowing" is reinforced everywhere.
+
+### Typography
+- **Bricolage Grotesque** (headings and body) is a characterful grotesque. At heavy weights with tight letter-spacing it gives the punchy, editorial "magazine cover" voice. At normal weights it stays friendly and readable for teenagers.
+- **JetBrains Mono** (labels, readouts, code) is used for anything "technical": `EXPERIMENT 005 / LED LAB` headers, meters, the Brain.exe terminal, truth tables and case-file stamps. It echoes the mockups in the doc and makes data feel like real instrument readings.
+
+### Shape and depth
+- Thick black outlines and **hard offset shadows** (no blur) make every card feel like a cut-out you could pick up.
+- Slight **rotation** on covers, stickers, notes and cards gives a hand-placed scrapbook feel. Cards straighten up on hover, which signals "you can interact with me".
+- All illustrations are **hand-built SVG** in the same style (flat color, black outline), so the site stays consistent, sharp at any size and fast to load. There are no stock images.
+
+### Page-by-page design decisions (tied to the doc)
+| Doc inspiration | What we built |
+|---|---|
+| Home "One Stop Digital Library" with floating squares | Floating, parallax **component cards** around "Take tech apart" |
+| *New Inquiry* magazine covers | Each chapter is an **issue cover**, with READ stamps when complete |
+| Lesson 1 mockup (bow-tie shape + big text) | Bow-tie art panel, giant headline, big lesson title |
+| Experiment page (toolbox + green cutting mat) | Red **toolbox** of parts and a **cutting mat** with rulers and angle lines |
+| "What you'll learn" winding road | The **progress road** on the Chapters page |
+| Bookshelf "Reading / Read" | **Notebook bookshelf** of issue spines |
+| Stacked index cards "Daily engineering question" | Flip-card **stack** on the home page |
+| Login pill "LOGIN TO SAVE PROGRESS…" | The same grey pill banner on the login page and home page |
+| Fonder "Core Team" collage | About page **core team** of cartoon characters |
+| Design tasks: Sound Lab knobs, Case Files clues, Notebook stickers | Retro synth knobs, a manila case folder with pinned evidence, and a sticker scrapbook |
+
+### Learning design
+- **Same loop every lesson** (Read → Vocab → Experiment → Quiz), so students always know what's next.
+- **Feedback, not judgement.** Every quiz answer explains *why*. Experiments explain what changed as you move each control ("You raised the resistance, so current went down from 12 mA to 8 mA").
+- **Safe failure.** You can short batteries, pop LEDs, plug RAM into the wrong slot and put the cooler on before the CPU, and get a clear explanation of what went wrong.
+- **Reasons to come back.** Daily case files, a daily question, day streaks, XP levels, 22 stickers and a friend leaderboard.
+
+### Accessibility and safety
+- Keyboard accessible: there's a skip link, visible focus rings, drag-and-drop with a tap/click fallback, and keyboard-operable switches and knobs.
+- ARIA labels on interactive SVGs, and live regions for feedback messages.
+- Respects **reduced motion**: animations switch off when the operating system asks.
+- Responsive from phones to large monitors.
+- **Safety for young users:**
+  - No free-text chat. Friends can only send preset "sparks".
+  - Emails are never shown publicly.
+  - Usernames only, and onboarding reminds students not to share personal info.
+  - Signing out clears progress from a shared school computer (it stays safe in the cloud).
+
+---
+
+## 4. Run it on your computer
+
+You need **Node.js 18 or newer** (download it from nodejs.org).
+
+```bash
+npm install
+npm run dev
+```
+
+Then open the address it prints (usually http://localhost:5173).
+
+- Without Firebase set up, the site runs in **guest mode**: everything works except accounts and friends.
+- `npm run build` creates the production site in `dist/`.
+- `npm run preview` serves that build locally.
+
+---
+
+## 5. Firebase setup (accounts, friends, cloud saves)
+
+Firebase is Google's free backend. We use **Authentication** (login) and **Cloud Firestore** (the database). The free "Spark" plan is enough.
+
+### Step 1: Create the project
+1. Go to **https://console.firebase.google.com** and sign in with a Google account.
+2. Click **Create a project** (or **Add project**). Name it `circuitcraft` (any name works).
+3. Google Analytics is optional. You can turn it off. Click **Create project**, then **Continue**.
+
+### Step 2: Register a web app and copy the config
+1. On the project home page, click the **web icon `</>`** ("Add app" → Web).
+2. App nickname: `circuitcraft-web`. **Don't** tick "Firebase Hosting" (we use Netlify). Click **Register app**.
+3. Firebase shows a code block that looks like this:
+   ```js
+   const firebaseConfig = {
+     apiKey: "AIzaSyB...",
+     authDomain: "circuitcraft-1234.firebaseapp.com",
+     projectId: "circuitcraft-1234",
+     storageBucket: "circuitcraft-1234.firebasestorage.app",
+     messagingSenderId: "123456789012",
+     appId: "1:123456789012:web:abcdef123456"
+   };
+   ```
+   Keep this page open. You need these six values next. (You can always find them again at ⚙️ **Project settings → General → Your apps**.)
+
+### Step 3: Paste the config into a `.env` file
+1. In the project folder (next to `package.json`), make a copy of **`.env.example`** and name the copy **`.env`**.
+2. Replace each value with your own, **without quotes**:
+   ```env
+   VITE_FIREBASE_API_KEY=AIzaSyB...
+   VITE_FIREBASE_AUTH_DOMAIN=circuitcraft-1234.firebaseapp.com
+   VITE_FIREBASE_PROJECT_ID=circuitcraft-1234
+   VITE_FIREBASE_STORAGE_BUCKET=circuitcraft-1234.firebasestorage.app
+   VITE_FIREBASE_MESSAGING_SENDER_ID=123456789012
+   VITE_FIREBASE_APP_ID=1:123456789012:web:abcdef123456
+   ```
+3. Stop and restart `npm run dev`. Vite only reads `.env` when it starts.
+
+> **Is it safe to put these online?** Firebase web config values are *not* secret passwords. They identify your project, and the security rules (Step 6) protect the data. Still, `.env` is listed in `.gitignore` so it isn't uploaded to GitHub. On Netlify you'll enter the values in the dashboard instead (section 6).
+
+You don't need to edit any code file. `src/lib/firebase.js` already reads these six variables.
+
+### Step 4: Turn on sign-in methods
+1. Left menu → **Build → Authentication → Get started**.
+2. **Sign-in method** tab:
+   - Click **Google** → toggle **Enable** → choose a support email → **Save**.
+   - Click **Add new provider → Email/Password** → enable the first toggle (Email/Password) → **Save**.
+
+### Step 5: Create the Firestore database
+1. Left menu → **Build → Firestore Database → Create database**.
+2. Choose a location near your users (for example `us-central` / `nam5`). You can't change it later.
+3. Choose **Start in production mode** → **Create**.
+
+### Step 6: Paste the security rules
+1. In Firestore, open the **Rules** tab.
+2. Delete everything in the editor.
+3. Open the file **`firestore.rules`** from this project, copy **all** of it, and paste it into the editor.
+4. Click **Publish**.
+
+These rules mean:
+- Only signed-in users can read profiles.
+- You can only edit your own profile.
+- Usernames are unique.
+- Friend requests can only be read by the two people involved.
+- Only your friends can send you sparks.
+
+No extra database indexes are needed.
+
+### Step 7: Authorize your website domains
+Google sign-in only works on domains you approve.
+1. **Authentication → Settings → Authorized domains**.
+2. `localhost` is already there. After you deploy (section 6), click **Add domain** and add your Netlify address, for example `circuitcraft.netlify.app`, plus any custom domain.
+
+### Step 8: Test it
+Run `npm run dev`, go to **Log in**, sign in with Google, then pick a username and avatar. In the Firebase console you should now see:
+- a user under **Authentication → Users**
+- documents in the `users` and `usernames` collections in **Firestore**
+
+To test friends, sign up a second account in a private/incognito window and search for the first username.
+
+### What gets stored (data model)
+| Collection | Document | Contents |
+|---|---|---|
+| `users` | `{uid}` | `username`, `displayName`, `avatar`, `color`, `bio`, `friendCode`, `xp`, `badges[]`, `lessonsCompleted`, `streak`, `progress{…}` |
+| `users/{uid}/friends` | `{friendUid}` | `since` |
+| `users/{uid}/sparks` | auto id | `fromUid`, `from{name, avatar, color}`, `type`, `createdAt` |
+| `usernames` | `{lowercase name}` | `uid` (reserves the name) |
+| `friendRequests` | `{fromUid}_{toUid}` | `fromUid`, `toUid`, `from{…}`, `to{…}`, `createdAt` |
+
+---
+
+## 6. Deploy to Netlify from GitHub
+
+1. **Push the code to GitHub** (the `.env` file stays on your computer because it's git-ignored):
+   ```bash
+   git add .
+   git commit -m "CircuitCraft"
+   git push
+   ```
+2. Go to **https://app.netlify.com** → **Add new site → Import an existing project → GitHub**, then pick this repository.
+3. Build settings are read automatically from `netlify.toml`:
+   - Build command: `npm run build`
+   - Publish directory: `dist`
+4. **Before the first deploy** (or afterwards under **Site configuration → Environment variables**), click **Add a variable** and add all six, with the same names and values as your `.env`:
+   `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_STORAGE_BUCKET`, `VITE_FIREBASE_MESSAGING_SENDER_ID`, `VITE_FIREBASE_APP_ID`
+5. Click **Deploy**. If you added the variables after deploying, go to **Deploys → Trigger deploy → Deploy site**, because the values are baked in at build time.
+6. Copy your site address (for example `https://circuitcraft.netlify.app`) and add it to Firebase **Authorized domains** (section 5, Step 7).
+
+From now on, every `git push` redeploys the site automatically. `netlify.toml` also includes the single-page-app redirect, so links like `/lesson/2.2` work when shared or refreshed.
+
+---
+
+## 7. How it's built
+
+**Stack:** React 18 + Vite, React Router, Firebase (Auth + Firestore), hand-written CSS, and SVG/Canvas for graphics and Web Audio for the synth. It has no UI framework and no image files, so it loads fast. Pages and experiments are lazy-loaded.
+
+```
+├── index.html
+├── netlify.toml           Netlify build + SPA redirect
+├── firestore.rules        Paste into Firebase → Firestore → Rules
+├── .env.example           Copy to .env and add your Firebase config
+└── src/
+    ├── main.jsx / App.jsx Routing and providers
+    ├── styles/global.css  Design system (colors, type, every component)
+    ├── lib/               firebase.js, social.js (friends/sparks), storage.js
+    ├── context/           AuthContext (login/profile), ProgressContext (XP, badges, cloud sync)
+    ├── data/              curriculum, quizzes, badges, museum, mysteries, characters
+    ├── components/        Navbar, MagazineCover, ProgressRoad, PartArt, Character, Sticker, Matcher…
+    ├── pages/             Home, Chapters, Issue, Lesson, Labs, Museum, CaseFiles, Notebook, Login, Profile, Friends, About
+    └── features/
+        ├── quiz/          Brain.exe (the structure required by the spec)
+        ├── experiments/   One file per lesson experiment
+        ├── circuit/       engine.js (circuit solver) + CircuitBoard.jsx (toolbox + mat)
+        └── labs/          CircuitPlayground, LogicLab, SoundLab, BuildLab, PCAssembly
+```
+
+**The circuit engine** (`src/features/circuit/engine.js`) turns the grid into an electrical network. Wires merge connection points into nodes, and each part becomes a resistor, voltage source or diode model. It then solves the network with Modified Nodal Analysis, the same method professional circuit simulators use. LEDs are solved iteratively so they conduct only in the forward direction. Batteries have internal resistance, so a short circuit shows up as a dangerously high current instead of crashing the solver.
+
+**Progress and rewards** (`src/context/ProgressContext.jsx`):
+- XP is *derived* from what you've done, so it can never drift out of sync.
+- Badges are checked after every action.
+- Day streaks are tracked automatically.
+- Progress is saved to the browser instantly and to Firestore shortly after (debounced) when logged in.
+
+**Adding content** is just editing data files:
+- New quiz questions go in `src/data/quizzes.js`.
+- New museum exhibits go in `src/data/museum.js`.
+- New daily cases go in `src/data/mysteries.js`.
+
+---
+
+## 8. Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| Login page says "Firebase isn't connected yet" | The `.env` file is missing or misnamed, or the dev server wasn't restarted. On Netlify, the environment variables are missing: add them and redeploy. |
+| "This website's domain isn't authorized" | Add the domain under Firebase → Authentication → Settings → Authorized domains. |
+| "This sign-in method isn't enabled" | Enable Google and Email/Password (section 5, Step 4). |
+| "Firestore refused the request" / permission-denied | Publish the rules from `firestore.rules` (section 5, Step 6). |
+| Google pop-up closes instantly | Allow pop-ups for the site in your browser. |
+| Refreshing `/lesson/1.2` on Netlify shows 404 | Make sure `netlify.toml` is in the repo root. |
+| No sound in the Sound Lab | Click a key first (browsers block audio until you interact) and check the volume knob. |
+
+---
+
+*Simulations are simplified models for learning. Real components vary, so always check datasheets before building real circuits.*
